@@ -371,14 +371,14 @@
     </div>
   </div>
 
-  <script src="js/api.js?v=1.1.3"></script>
-  <script src="js/i18n.js?v=1.1.3"></script>
-  <script src="js/ui.js?v=1.1.3"></script>
-  <script src="js/site.js?v=1.1.3"></script>
+  <script src="js/api.js?v=1.1.4"></script>
+  <script src="js/i18n.js?v=1.1.4"></script>
+  <script src="js/ui.js?v=1.1.4"></script>
+  <script src="js/site.js?v=1.1.4"></script>
   <script>
     if (!SarjApi.requireAuth("giris")) throw new Error("auth");
 
-    const t = (key, vars) => (window.I18n ? I18n.t(key, vars) : key);
+    const tr = (key, vars) => (window.I18n ? I18n.t(key, vars) : key);
     const loc = () => (window.I18n && I18n.getLang() === "en" ? "en-GB" : "tr-TR");
 
     const els = {
@@ -406,11 +406,11 @@
 
     function formatMinutes(mins) {
       const m = Math.round(Number(mins) || 0);
-      if (m < 60) return `${m} ${t("min")}`;
+      if (m < 60) return `${m} ${tr("min")}`;
       const h = Math.floor(m / 60);
       const rem = m % 60;
-      if (rem === 0) return `${h} ${t("hour")}`;
-      return `${h} ${t("hour")} ${rem} ${t("min")}`;
+      if (rem === 0) return `${h} ${tr("hour")}`;
+      return `${h} ${tr("hour")} ${rem} ${tr("min")}`;
     }
 
     function formatDate(iso) {
@@ -470,18 +470,18 @@
 
       if (kmSpan != null && kmSpan > 0) {
         const left = [
-          `${t("distance")} <b>${formatNum(kmSpan, 0)}</b> km`,
-          `${t("lastShort")} <b>${formatNum(lastKm, 0)}</b>`,
+          `${tr("distance")} <b>${formatNum(kmSpan, 0)}</b> km`,
+          `${tr("lastShort")} <b>${formatNum(lastKm, 0)}</b>`,
         ];
-        if (avgKm != null) left.push(`${t("avgShort")} <b>${formatNum(avgKm, 0)}</b>/${t("days")}`);
+        if (avgKm != null) left.push(`${tr("avgShort")} <b>${formatNum(avgKm, 0)}</b>/${tr("days")}`);
         const right = kwhPer100 != null
           ? `≈<b>${formatNum(kwhPer100, 1)}</b> kWh/100km`
           : "—";
         els.sumNote.innerHTML = `<span>${left.join(" · ")}</span><span class="tot-cost">${right}</span>`;
       } else if (lastKm != null) {
-        els.sumNote.innerHTML = `<span>${t("lastKm")} <b>${formatNum(lastKm, 0)}</b></span><span class="tot-cost">${t("needTwo")}</span>`;
+        els.sumNote.innerHTML = `<span>${tr("lastKm")} <b>${formatNum(lastKm, 0)}</b></span><span class="tot-cost">${tr("needTwo")}</span>`;
       } else {
-        els.sumNote.innerHTML = `<span>${t("noKm")}</span><span class="tot-cost">—</span>`;
+        els.sumNote.innerHTML = `<span>${tr("noKm")}</span><span class="tot-cost">—</span>`;
       }
     }
 
@@ -489,8 +489,8 @@
       const visible = list.slice(0, HISTORY_LIMIT);
       summarize(visible);
       els.listCap.textContent = list.length > HISTORY_LIMIT
-        ? t("lastChargesTotal", { n: HISTORY_LIMIT, t: list.length })
-        : t("lastChargesN", { n: Math.min(list.length, HISTORY_LIMIT) });
+        ? tr("lastChargesTotal", { n: HISTORY_LIMIT, total: list.length })
+        : tr("lastChargesN", { n: Math.min(list.length, HISTORY_LIMIT) });
       els.empty.classList.toggle("is-hidden", visible.length > 0);
       els.clearBtn.style.display = list.length ? "block" : "none";
       els.list.innerHTML = "";
@@ -509,7 +509,7 @@
             <span class="item__date">${formatDate(row.at)}</span>
             <div class="item__right">
               <span class="item__cost">≈${formatNum(row.cost, 1)} ₺</span>
-              <button type="button" class="item__del" data-id="${row.id}" aria-label="${t("delRecord")}" title="${t("delete")}">
+              <button type="button" class="item__del" data-id="${row.id}" aria-label="${tr("delRecord")}" title="${tr("delete")}">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M5 7h14M10 11v6M14 11v6M9 7l1-2h4l1 2M8 7l1 12h6l1-12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -517,9 +517,9 @@
             </div>
           </div>
           <div class="item__meta">
-            <span><b>${row.vehicleName || t("defaultVehicle")}</b></span>
+            <span><b>${row.vehicleName || tr("defaultVehicle")}</b></span>
             <span><b>${row.from}%</b> → <b>${row.to}%</b></span>
-            <span><b>${row.amps} A</b> · ${row.phase === 3 ? t("phase3Lower") : t("phase1Lower")}</span>
+            <span><b>${row.amps} A</b> · ${row.phase === 3 ? tr("phase3Lower") : tr("phase1Lower")}</span>
             <span>${formatMinutes(row.minutes)}</span>
             <span>${formatNum(row.energy, 1)} kWh</span>
             ${priceHtml}
@@ -534,7 +534,7 @@
       const data = await SarjApi.api("/vehicles");
       const vehicles = data.vehicles || [];
       const selected = els.vehicleFilter.value;
-      els.vehicleFilter.innerHTML = `<option value="">${t("allVehicles")}</option>`;
+      els.vehicleFilter.innerHTML = `<option value="">${tr("allVehicles")}</option>`;
       for (const v of vehicles) {
         const opt = document.createElement("option");
         opt.value = v.id;
@@ -562,38 +562,38 @@
       if (!btn) return;
       const id = btn.getAttribute("data-id");
       if (!id) return;
-      const ok = await SarjUi.confirm(t("delChargeBody"), {
-        title: t("delChargeTitle"),
+      const ok = await SarjUi.confirm(tr("delChargeBody"), {
+        title: tr("delChargeTitle"),
         tone: "danger",
-        confirmText: t("delete"),
-        cancelText: t("cancel"),
+        confirmText: tr("delete"),
+        cancelText: tr("cancel"),
       });
       if (!ok) return;
       try {
         await SarjApi.api(`/charges/${id}`, { method: "DELETE" });
         await loadCharges();
-        SarjUi.toast(t("chargeDeleted"), "ok");
+        SarjUi.toast(tr("chargeDeleted"), "ok");
       } catch (err) {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || t("deleteFail"), "danger");
+        SarjUi.toast(err.message || tr("deleteFail"), "danger");
       }
     });
 
     els.clearBtn.addEventListener("click", async () => {
-      const ok = await SarjUi.confirm(t("clearHistoryBody"), {
-        title: t("clearHistoryTitle"),
+      const ok = await SarjUi.confirm(tr("clearHistoryBody"), {
+        title: tr("clearHistoryTitle"),
         tone: "danger",
-        confirmText: t("clearConfirm"),
-        cancelText: t("cancel"),
+        confirmText: tr("clearConfirm"),
+        cancelText: tr("cancel"),
       });
       if (!ok) return;
       try {
         await SarjApi.api("/charges", { method: "DELETE" });
         await loadCharges();
-        SarjUi.toast(t("historyCleared"), "ok");
+        SarjUi.toast(tr("historyCleared"), "ok");
       } catch (err) {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || t("deleteFail"), "danger");
+        SarjUi.toast(err.message || tr("deleteFail"), "danger");
       }
     });
 
@@ -603,7 +603,7 @@
 
     Promise.all([loadVehicles(), loadCharges()]).catch((err) => {
       if (err.status === 401) location.href = "giris";
-      else SarjUi.toast(err.message || t("historyLoadFail"), "danger");
+      else SarjUi.toast(err.message || tr("historyLoadFail"), "danger");
     });
   </script>
 </body>

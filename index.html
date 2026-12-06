@@ -583,10 +583,10 @@
     </section>
   </div>
 
-  <script src="js/api.js?v=1.1.3"></script>
-  <script src="js/i18n.js?v=1.1.3"></script>
-  <script src="js/ui.js?v=1.1.3"></script>
-  <script src="js/site.js?v=1.1.3"></script>
+  <script src="js/api.js?v=1.1.4"></script>
+  <script src="js/i18n.js?v=1.1.4"></script>
+  <script src="js/ui.js?v=1.1.4"></script>
+  <script src="js/site.js?v=1.1.4"></script>
   <script>
     const V_SINGLE = 230;
     const V_THREE = 400;
@@ -599,7 +599,7 @@
     const GUEST_VEHICLE_KEY = "sarj_guest_vehicle";
     const GUEST_PRICE_KEY = "sarj_guest_price";
     let loggedIn = SarjApi.isLoggedIn();
-    const t = (key, vars) => (window.I18n ? I18n.t(key, vars) : key);
+    const tr = (key, vars) => (window.I18n ? I18n.t(key, vars) : key);
     const loc = () => (window.I18n && I18n.getLang() === "en" ? "en-GB" : "tr-TR");
 
     const els = {
@@ -660,7 +660,7 @@
     let priceSource = null;
 
     function defaultGuestVehicle() {
-      return { id: "guest", name: t("defaultVehicle"), batteryKwh: 50, phase: 1 };
+      return { id: "guest", name: tr("defaultVehicle"), batteryKwh: 50, phase: 1 };
     }
 
     function loadGuestVehicle() {
@@ -670,7 +670,7 @@
         const v = JSON.parse(raw);
         const batteryKwh = Number(v && v.batteryKwh);
         if (!Number.isFinite(batteryKwh) || batteryKwh <= 0) return defaultGuestVehicle();
-        const fallback = t("defaultVehicle");
+        const fallback = tr("defaultVehicle");
         return {
           id: "guest",
           name: String((v && v.name) || fallback).trim().slice(0, 40) || fallback,
@@ -732,13 +732,13 @@
       els.addVehicleBtn.classList.toggle("is-hidden", !loggedIn);
       const kmField = els.odometerKm.closest(".inline-field");
       if (kmField) kmField.classList.toggle("is-hidden", !loggedIn);
-      els.chargeBtn.textContent = loggedIn ? t("charge") : t("chargeLogin");
+      els.chargeBtn.textContent = loggedIn ? tr("charge") : tr("chargeLogin");
       if (!loggedIn) {
         els.vehicleTotals.innerHTML =
-          `<span>${t("guestMode")}</span><span class="tot-cost">${t("noRecords")}</span>`;
+          `<span>${tr("guestMode")}</span><span class="tot-cost">${tr("noRecords")}</span>`;
       } else {
         els.vehicleTotals.innerHTML =
-          `<span><span data-i18n="total">${t("total")}</span> <b id="totalEnergyValue">0</b> kWh</span>` +
+          `<span><span data-i18n="total">${tr("total")}</span> <b id="totalEnergyValue">0</b> kWh</span>` +
           `<span class="tot-cost">≈<b id="totalCostValue">0</b> ₺</span>`;
         els.totalEnergyValue = document.getElementById("totalEnergyValue");
         els.totalCostValue = document.getElementById("totalCostValue");
@@ -750,12 +750,12 @@
       if (n <= 0) {
         els.inboxBadge.textContent = "";
         els.inboxBadge.classList.add("is-hidden");
-        els.inboxBtn.setAttribute("aria-label", t("inbox"));
+        els.inboxBtn.setAttribute("aria-label", tr("inbox"));
         return;
       }
       els.inboxBadge.textContent = n > 99 ? "99+" : String(n);
       els.inboxBadge.classList.remove("is-hidden");
-      els.inboxBtn.setAttribute("aria-label", t("inboxUnread", { n }));
+      els.inboxBtn.setAttribute("aria-label", tr("inboxUnread", { n }));
     }
 
     async function refreshAdminInbox() {
@@ -784,9 +784,9 @@
     }
 
     function formatPriceUpdatedAt(iso) {
-      if (!iso) return t("never");
+      if (!iso) return tr("never");
       const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return t("never");
+      if (Number.isNaN(d.getTime())) return tr("never");
       return d.toLocaleString(loc(), {
         day: "2-digit",
         month: "short",
@@ -817,11 +817,11 @@
     }
     function formatMinutes(mins, compact = false) {
       const m = Math.round(mins);
-      if (m < 60) return compact ? `${m}${t("minShort")}` : `${m} ${t("min")}`;
+      if (m < 60) return compact ? `${m}${tr("minShort")}` : `${m} ${tr("min")}`;
       const h = Math.floor(m / 60);
       const rem = m % 60;
-      if (rem === 0) return compact ? `${h}${t("hourCompact")}` : `${h} ${t("hour")}`;
-      return compact ? `${h}:${String(rem).padStart(2, "0")}` : `${h} ${t("hour")} ${rem} ${t("min")}`;
+      if (rem === 0) return compact ? `${h}${tr("hourCompact")}` : `${h} ${tr("hour")}`;
+      return compact ? `${h}:${String(rem).padStart(2, "0")}` : `${h} ${tr("hour")} ${rem} ${tr("min")}`;
     }
     function powerFromAmps(amps, phaseCount) {
       return phaseCount === 3 ? (SQRT3 * V_THREE * amps) / 1000 : (V_SINGLE * amps) / 1000;
@@ -919,7 +919,7 @@
       if (exact > MAX_AMP + 0.2) {
         const neededMins = clampMinutes((energy / powerFromAmps(MAX_AMP, phase)) * 60);
         els.durationSlider.value = String(neededMins);
-        note = { level: "warn", text: t("ampLimit", { time: formatMinutes(neededMins, true) }) };
+        note = { level: "warn", text: tr("ampLimit", { time: formatMinutes(neededMins, true) }) };
       }
 
       updateLabels();
@@ -944,7 +944,7 @@
       const exactMins = (energy / powerFromAmps(amps, phase)) * 60;
       els.durationSlider.value = String(clampMinutes(exactMins));
       if (exactMins > MAX_MINUTES + 1) {
-        note = { level: "danger", text: t("tooLong", { time: formatMinutes(exactMins, true) }) };
+        note = { level: "danger", text: tr("tooLong", { time: formatMinutes(exactMins, true) }) };
       }
       updateLabels();
       updateResult(note);
@@ -1028,7 +1028,7 @@
 
       if (editingId && vehicle) {
         els.vehicleName.value =
-          vehicle.name === "Araç" || vehicle.name === "Vehicle" || vehicle.name === t("defaultVehicle")
+          vehicle.name === "Araç" || vehicle.name === "Vehicle" || vehicle.name === tr("defaultVehicle")
             ? ""
             : vehicle.name;
         els.batteryKwh.value = String(vehicle.batteryKwh);
@@ -1084,8 +1084,8 @@
     }
 
     async function editUnitPrice() {
-      let hint = t("priceHint", { when: formatPriceUpdatedAt(priceUpdatedAt) });
-      if (priceSource) hint += `\n${t("source")}: ${priceSource}`;
+      let hint = tr("priceHint", { when: formatPriceUpdatedAt(priceUpdatedAt) });
+      if (priceSource) hint += `\n${tr("source")}: ${priceSource}`;
 
       try {
         const data = await SarjApi.api("/tariff?refresh=1");
@@ -1101,17 +1101,17 @@
           hint =
             (tariff.label || "Mesken üç zamanlı · Gece") + "\n" +
             (tariff.taxNote || "Vergiler dahil tahmini") + "\n" +
-            t("lastUpdate", { when: formatPriceUpdatedAt(tariff.updatedAt || priceUpdatedAt) }) + "\n" +
-            `${t("source")}: ${tariff.online ? "online" : (tariff.source || priceSource || "cache")}` +
-            (tariff.online ? "" : "\n" + t("onlineFail"));
+            tr("lastUpdate", { when: formatPriceUpdatedAt(tariff.updatedAt || priceUpdatedAt) }) + "\n" +
+            `${tr("source")}: ${tariff.online ? "online" : (tariff.source || priceSource || "cache")}` +
+            (tariff.online ? "" : "\n" + tr("onlineFail"));
         }
       } catch {
-        hint += "\n" + t("onlineFail");
+        hint += "\n" + tr("onlineFail");
       }
 
       const value = await SarjUi.prompt(hint, {
-        title: t("unitPriceTitle"),
-        label: t("unitPriceLabel"),
+        title: tr("unitPriceTitle"),
+        label: tr("unitPriceLabel"),
         type: "number",
         inputMode: "decimal",
         value: Number(unitPrice.toFixed(4)),
@@ -1119,14 +1119,14 @@
         min: 0.01,
         max: 100,
         step: 0.01,
-        confirmText: t("save"),
-        cancelText: t("cancel"),
+        confirmText: tr("save"),
+        cancelText: tr("cancel"),
         tone: "ok",
       });
       if (value == null) return;
       const price = Number(String(value).replace(",", "."));
       if (!Number.isFinite(price) || price <= 0 || price > 100) {
-        SarjUi.toast(t("invalidPrice"), "warn");
+        SarjUi.toast(tr("invalidPrice"), "warn");
         return;
       }
       if (!loggedIn) {
@@ -1136,7 +1136,7 @@
         saveGuestPrice(unitPrice, priceUpdatedAt, priceSource);
         syncAmpFromDuration();
         SarjUi.toast(
-          t("priceSaved", { price: formatNum(unitPrice, 2), when: formatPriceUpdatedAt(priceUpdatedAt) }),
+          tr("priceSaved", { price: formatNum(unitPrice, 2), when: formatPriceUpdatedAt(priceUpdatedAt) }),
           "ok"
         );
         return;
@@ -1150,12 +1150,12 @@
         unitPrice = Number(data.user?.pricePerKwh) > 0 ? Number(data.user.pricePerKwh) : price;
         syncAmpFromDuration();
         SarjUi.toast(
-          t("priceSaved", { price: formatNum(unitPrice, 2), when: formatPriceUpdatedAt(priceUpdatedAt) }),
+          tr("priceSaved", { price: formatNum(unitPrice, 2), when: formatPriceUpdatedAt(priceUpdatedAt) }),
           "ok"
         );
       } catch (err) {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || t("priceSaveFail"), "danger");
+        SarjUi.toast(err.message || tr("priceSaveFail"), "danger");
       }
     }
 
@@ -1238,7 +1238,7 @@
       if (kmRaw !== "") {
         const km = Number(kmRaw);
         if (!Number.isFinite(km) || km < 0) {
-          SarjUi.toast(t("invalidKm"), "warn");
+          SarjUi.toast(tr("invalidKm"), "warn");
           els.odometerKm.focus();
           return;
         }
@@ -1252,11 +1252,11 @@
         } catch (err) {
           if (err.status === 401) return;
           if (err.code === "DUPLICATE_HOUR") {
-            const ok = await SarjUi.confirm(t("dupBody"), {
-              title: t("dupTitle"),
+            const ok = await SarjUi.confirm(tr("dupBody"), {
+              title: tr("dupTitle"),
               tone: "warn",
-              confirmText: t("dupConfirm"),
-              cancelText: t("cancel"),
+              confirmText: tr("dupConfirm"),
+              cancelText: tr("cancel"),
             });
             if (!ok) return;
             await saveCharge(payload, { force: true });
@@ -1276,10 +1276,10 @@
         els.currentSoc.value = String(target);
         syncAmpFromDuration();
         await loadVehicleTotals();
-        SarjUi.toast(t("charged"), "ok");
+        SarjUi.toast(tr("charged"), "ok");
       } catch (err) {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || t("chargeFail"), "danger");
+        SarjUi.toast(err.message || tr("chargeFail"), "danger");
       } finally {
         els.chargeBtn.disabled = getSoc().delta <= 0;
       }
@@ -1315,21 +1315,21 @@
 
     els.deleteVehicleBtn.addEventListener("click", async () => {
       if (!loggedIn || !editingId) return;
-      const ok = await SarjUi.confirm(t("delVehicleBody"), {
-        title: t("delVehicleTitle"),
+      const ok = await SarjUi.confirm(tr("delVehicleBody"), {
+        title: tr("delVehicleTitle"),
         tone: "danger",
-        confirmText: t("delete"),
-        cancelText: t("cancel"),
+        confirmText: tr("delete"),
+        cancelText: tr("cancel"),
       });
       if (!ok) return;
       try {
         await SarjApi.api(`/vehicles/${editingId}`, { method: "DELETE" });
         hideSetup();
         await loadVehicles();
-        SarjUi.toast(t("vehicleDeleted"), "ok");
+        SarjUi.toast(tr("vehicleDeleted"), "ok");
       } catch (err) {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || t("deleteFail"), "danger");
+        SarjUi.toast(err.message || tr("deleteFail"), "danger");
       }
     });
 
@@ -1341,7 +1341,7 @@
         return;
       }
 
-      const fallbackName = t("defaultVehicle");
+      const fallbackName = tr("defaultVehicle");
       const payload = {
         name: (els.vehicleName.value || fallbackName).trim().slice(0, 40) || fallbackName,
         batteryKwh,
@@ -1362,7 +1362,7 @@
           fillVehicleSelect();
           hideSetup();
           selectVehicle("guest");
-          SarjUi.toast(t("guestVehicleSaved"), "ok");
+          SarjUi.toast(tr("guestVehicleSaved"), "ok");
           return;
         }
         if (editingId) {
@@ -1382,7 +1382,7 @@
         await loadVehicles();
       } catch (err) {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || t("saveFail"), "danger");
+        SarjUi.toast(err.message || tr("saveFail"), "danger");
       } finally {
         els.saveVehicleBtn.disabled = false;
       }
@@ -1412,7 +1412,7 @@
             enterGuestMode();
           }
         }
-        if (window.SarjUi) SarjUi.toast((err && err.message) || t("vehiclesFail"), "danger");
+        if (window.SarjUi) SarjUi.toast((err && err.message) || tr("vehiclesFail"), "danger");
       } finally {
         if (!vehicles.length && !els.setupForm.classList.contains("is-open")) {
           if (!loggedIn) enterGuestMode();

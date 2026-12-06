@@ -218,14 +218,14 @@
     <p class="empty is-hidden" id="emptyState" data-i18n="noFeedback">Henüz geri bildirim yok.</p>
   </div>
 
-  <script src="js/api.js?v=1.1.3"></script>
-  <script src="js/i18n.js?v=1.1.3"></script>
-  <script src="js/ui.js?v=1.1.3"></script>
-  <script src="js/site.js?v=1.1.3"></script>
+  <script src="js/api.js?v=1.1.4"></script>
+  <script src="js/i18n.js?v=1.1.4"></script>
+  <script src="js/ui.js?v=1.1.4"></script>
+  <script src="js/site.js?v=1.1.4"></script>
   <script>
     if (!SarjApi.requireAuth("giris")) throw new Error("auth");
 
-    const t = (key, vars) => (window.I18n ? I18n.t(key, vars) : key);
+    const tr = (key, vars) => (window.I18n ? I18n.t(key, vars) : key);
     const loc = () => (window.I18n && I18n.getLang() === "en" ? "en-GB" : "tr-TR");
 
     const els = {
@@ -259,7 +259,7 @@
     async function ensureAdmin() {
       const data = await SarjApi.api("/me");
       if (!data.user || !data.user.isAdmin) {
-        SarjUi.toast(t("adminOnly"), "warn");
+        SarjUi.toast(tr("adminOnly"), "warn");
         location.replace("./");
         return false;
       }
@@ -271,21 +271,21 @@
       const list = data.messages || [];
       const unread = list.filter((m) => m.unread).length;
       els.listCap.textContent = unread
-        ? t("messagesUnread", { n: list.length, u: unread })
-        : t("messagesCount", { n: list.length });
+        ? tr("messagesUnread", { n: list.length, u: unread })
+        : tr("messagesCount", { n: list.length });
       els.readAllBtn.disabled = unread === 0;
       els.empty.classList.toggle("is-hidden", list.length > 0);
       els.list.innerHTML = list.map((m) => `
         <li class="msg ${m.unread ? "is-unread" : ""}" data-id="${escapeHtml(m.id)}">
           <div class="msg__top">
-            <span class="msg__name">${escapeHtml(m.name)}${m.unread ? " · " + t("newBadge") : ""}</span>
+            <span class="msg__name">${escapeHtml(m.name)}${m.unread ? " · " + tr("newBadge") : ""}</span>
             <span class="msg__time">${escapeHtml(formatWhen(m.createdAt))}</span>
           </div>
           <div class="msg__email"><a href="mailto:${escapeHtml(m.email)}">${escapeHtml(m.email)}</a></div>
           <div class="msg__body">${escapeHtml(m.message)}</div>
           <div class="msg__actions">
-            ${m.unread ? `<button type="button" class="btn btn-ghost" data-act="read">${t("markRead")}</button>` : ""}
-            <button type="button" class="btn btn-danger" data-act="del">${t("deleteMsg")}</button>
+            ${m.unread ? `<button type="button" class="btn btn-ghost" data-act="read">${tr("markRead")}</button>` : ""}
+            <button type="button" class="btn btn-danger" data-act="del">${tr("deleteMsg")}</button>
           </div>
         </li>
       `).join("");
@@ -303,23 +303,23 @@
           await SarjApi.api(`/admin/messages/${id}/read`, { method: "POST", body: "{}" });
           await loadMessages();
         } else if (act === "del") {
-          const ok = await SarjUi.confirm(t("deleteMsgQ"), {
-            title: t("delete"),
+          const ok = await SarjUi.confirm(tr("deleteMsgQ"), {
+            title: tr("delete"),
             tone: "danger",
-            confirmText: t("delete"),
-            cancelText: t("cancel"),
+            confirmText: tr("delete"),
+            cancelText: tr("cancel"),
           });
           if (!ok) return;
           await SarjApi.api(`/admin/messages/${id}`, { method: "DELETE" });
           await loadMessages();
-          SarjUi.toast(t("deleted"), "ok");
+          SarjUi.toast(tr("deleted"), "ok");
         }
       } catch (err) {
         if (err.status === 401 || err.status === 403) {
           location.href = "./";
           return;
         }
-        SarjUi.toast(err.message || t("failGeneric"), "danger");
+        SarjUi.toast(err.message || tr("failGeneric"), "danger");
       }
     });
 
@@ -327,9 +327,9 @@
       try {
         await SarjApi.api("/admin/messages/read-all", { method: "POST", body: "{}" });
         await loadMessages();
-        SarjUi.toast(t("allRead"), "ok");
+        SarjUi.toast(tr("allRead"), "ok");
       } catch (err) {
-        SarjUi.toast(err.message || t("failGeneric"), "danger");
+        SarjUi.toast(err.message || tr("failGeneric"), "danger");
       }
     });
 
@@ -341,7 +341,7 @@
       .then((ok) => (ok ? loadMessages() : null))
       .catch((err) => {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || t("loadFail"), "danger");
+        SarjUi.toast(err.message || tr("loadFail"), "danger");
       });
   </script>
 </body>

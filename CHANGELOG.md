@@ -2,6 +2,10 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.1.4 — 2026-12-06
+
+- `t` isim çakışması düzeltildi (çeviri yardımcısı `tr`)
+
 ## 1.1.3 — 2026-12-06
 
 - Bozuk/eski oturumda boş ekran düzeltildi → otomatik misafir modu

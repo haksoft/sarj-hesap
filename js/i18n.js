@@ -127,7 +127,7 @@
       historyLoadFail: "Geçmiş yüklenemedi.",
       defaultVehicle: "Araç",
       lastChargesN: "Son {n} şarj",
-      lastChargesTotal: "Son {n} şarj · toplam {t}",
+      lastChargesTotal: "Son {n} şarj · toplam {total}",
       delChargeTitle: "Kayıt silinsin mi?",
       delChargeBody: "Bu şarj kaydı silinecek.",
       chargeDeleted: "Kayıt silindi.",
@@ -271,7 +271,7 @@
       historyLoadFail: "Could not load history.",
       defaultVehicle: "Vehicle",
       lastChargesN: "Last {n} charges",
-      lastChargesTotal: "Last {n} charges · total {t}",
+      lastChargesTotal: "Last {n} charges · total {total}",
       delChargeTitle: "Delete record?",
       delChargeBody: "This charge record will be deleted.",
       chargeDeleted: "Record deleted.",
@@ -304,7 +304,7 @@
     return nav.startsWith("en") ? "en" : "tr";
   }
 
-  function t(key, vars) {
+  function translate(key, vars) {
     const table = dict[lang] || dict.tr;
     let s = table[key] != null ? table[key] : (dict.tr[key] != null ? dict.tr[key] : key);
     if (vars && typeof vars === "object") {
@@ -318,23 +318,23 @@
   function apply(root) {
     const scope = root || document;
     scope.querySelectorAll("[data-i18n]").forEach((el) => {
-      el.textContent = t(el.getAttribute("data-i18n"));
+      el.textContent = translate(el.getAttribute("data-i18n"));
     });
     scope.querySelectorAll("[data-i18n-html]").forEach((el) => {
-      el.innerHTML = t(el.getAttribute("data-i18n-html"));
+      el.innerHTML = translate(el.getAttribute("data-i18n-html"));
     });
     scope.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+      el.setAttribute("placeholder", translate(el.getAttribute("data-i18n-placeholder")));
     });
     scope.querySelectorAll("[data-i18n-aria]").forEach((el) => {
-      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+      el.setAttribute("aria-label", translate(el.getAttribute("data-i18n-aria")));
     });
     scope.querySelectorAll("[data-i18n-title]").forEach((el) => {
-      el.setAttribute("title", t(el.getAttribute("data-i18n-title")));
+      el.setAttribute("title", translate(el.getAttribute("data-i18n-title")));
     });
     document.documentElement.lang = lang;
     const titleEl = document.querySelector("title[data-i18n]");
-    if (titleEl) document.title = t(titleEl.getAttribute("data-i18n"));
+    if (titleEl) document.title = translate(titleEl.getAttribute("data-i18n"));
     syncSwitcher();
   }
 
@@ -406,7 +406,7 @@
   lang = detect();
 
   global.I18n = {
-    t,
+    t: translate,
     apply,
     setLang,
     getLang: () => lang,
