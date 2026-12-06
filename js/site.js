@@ -142,7 +142,7 @@
     } catch {
       /* ignore */
     }
-    return { version: "1.0.0", released: "" };
+    return { version: "1.1.0", released: "" };
   }
 
   async function fetchChallenge(action) {
@@ -164,6 +164,10 @@
     return { payload, minMs };
   }
 
+  function tt(key, fallback) {
+    return global.I18n && typeof I18n.t === "function" ? I18n.t(key) : fallback;
+  }
+
   function mountFooter(root) {
     injectStyles();
     const host = root || document.querySelector(".app") || document.body;
@@ -175,27 +179,27 @@
     footer.innerHTML = `
       <div class="site-footer__brand">
         <strong>Haksoft</strong>
-        <span>Şarj Hesap · destek ve önerileriniz için yazın.</span>
+        <span data-i18n="footerTag">Şarj Hesap · destek ve önerileriniz için yazın.</span>
       </div>
-      <button type="button" class="site-footer__toggle" id="contactToggle">İletişim formu</button>
+      <button type="button" class="site-footer__toggle" id="contactToggle" data-i18n="contactForm">İletişim formu</button>
       <form class="site-footer__form" id="contactForm" autocomplete="off" novalidate>
         <label>
-          Adınız
+          <span data-i18n="yourName">Adınız</span>
           <input type="text" name="name" maxlength="80" required autocomplete="off" enterkeyhint="next" />
         </label>
         <label>
-          E-posta
+          <span data-i18n="email">E-posta</span>
           <input type="email" name="email" inputmode="email" maxlength="120" required autocomplete="off" enterkeyhint="next" />
         </label>
         <label>
-          Mesaj
+          <span data-i18n="message">Mesaj</span>
           <textarea name="message" rows="3" maxlength="2000" required autocomplete="off" enterkeyhint="send"></textarea>
         </label>
         <div class="site-footer__hp" aria-hidden="true">
           <label>Şirket URL<input type="text" name="company_url" tabindex="-1" autocomplete="off" /></label>
         </div>
         <div class="site-footer__actions">
-          <button type="submit" class="site-footer__submit" id="contactSubmit">Gönder</button>
+          <button type="submit" class="site-footer__submit" id="contactSubmit" data-i18n="send">Gönder</button>
           <p class="site-footer__msg" id="contactMsg" role="status"></p>
         </div>
       </form>
@@ -205,12 +209,13 @@
       </p>
     `;
     host.appendChild(footer);
+    if (global.I18n) I18n.apply(footer);
 
     loadVersion().then((ver) => {
       const el = footer.querySelector("#appVersion");
       if (!el) return;
       el.textContent = ver.released ? `v${ver.version} · ${ver.released}` : `v${ver.version}`;
-      el.title = `Sürüm ${ver.version}`;
+      el.title = `v${ver.version}`;
     });
 
     const toggle = footer.querySelector("#contactToggle");
@@ -243,17 +248,22 @@
         form.reset();
         form.classList.remove("is-open");
         toggle.setAttribute("aria-expanded", "false");
+        const okMsg = data.message || tt("sentOk", "Mesajınız alındı.");
         msg.className = "site-footer__msg is-ok";
-        msg.textContent = data.message || "Mesajınız alındı.";
+        msg.textContent = okMsg;
         if (global.SarjUi && typeof SarjUi.toast === "function") {
-          SarjUi.toast(data.message || "Mesajınız alındı.", "ok");
+          SarjUi.toast(okMsg, "ok");
         }
       } catch (err) {
         msg.className = "site-footer__msg is-err";
-        msg.textContent = err.message || "Gönderilemedi.";
+        msg.textContent = err.message || tt("sendFail", "Gönderilemedi.");
       } finally {
         submit.disabled = false;
       }
+    });
+
+    document.addEventListener("i18n:change", () => {
+      if (global.I18n) I18n.apply(footer);
     });
   }
 

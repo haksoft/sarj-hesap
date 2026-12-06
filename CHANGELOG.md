@@ -2,6 +2,11 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.1.0 — 2026-12-06
+
+- İngilizce dil desteği (TR / EN)
+- Üst bardan dil seçici
+
 ## 1.0.0 — 2026-12-06
 
 İlk canlı sürüm ([sarj.haksoft.tr](https://sarj.haksoft.tr)).

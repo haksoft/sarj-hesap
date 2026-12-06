@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 
 return [
-    'version' => '1.0.0',
+    'version' => '1.1.0',
     'released' => '2026-12-06',
     'name' => 'Şarj Hesap',
 ];

@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Şarj Hesap" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" href="apple-touch-icon.png" />
-  <title>Giriş · Şarj Hesap</title>
+  <title data-i18n="titleLogin">Giriş · Şarj Hesap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
@@ -52,6 +52,18 @@
       display: flex;
       flex-direction: column;
       gap: 1rem;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
     }
     .brand {
       display: flex;
@@ -193,16 +205,19 @@
   </style>
 </head>
 <body>
-    <div class="app">
-    <div class="brand">
-      <a href="./" class="brand__mark" aria-label="Hesaba dön" style="color:inherit;display:block">
-        <svg viewBox="0 0 24 24" aria-hidden="true" width="100%" height="100%">
-          <path fill="currentColor" d="M13.2 2.1 5.4 13.4c-.25.36 0 .86.44.86H11l-.9 7.4c-.08.7.82 1.1 1.26.56l7.8-11.3c.25-.36 0-.86-.44-.86H13.2l.9-7.4c.08-.7-.82-1.1-1.26-.56Z"/>
-        </svg>
-      </a>
-      <h1><a href="./" style="color:inherit;text-decoration:none">Şarj Hesap</a></h1>
-    </div>
-    <p class="lead">Hesap olmadan da hesap yapabilirsin; kayıt tutmak için giriş yap. Gmail veya e-posta/cep + şifre.</p>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <a href="./" class="brand__mark" data-i18n-aria="backHome" aria-label="Hesaba dön" style="color:inherit;display:block">
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="100%" height="100%">
+            <path fill="currentColor" d="M13.2 2.1 5.4 13.4c-.25.36 0 .86.44.86H11l-.9 7.4c-.08.7.82 1.1 1.26.56l7.8-11.3c.25-.36 0-.86-.44-.86H13.2l.9-7.4c.08-.7-.82-1.1-1.26-.56Z"/>
+          </svg>
+        </a>
+        <h1><a href="./" style="color:inherit;text-decoration:none" data-i18n="appName">Şarj Hesap</a></h1>
+      </div>
+      <div class="top-actions"></div>
+    </header>
+    <p class="lead" data-i18n="authLead">Hesap olmadan da hesap yapabilirsin; kayıt tutmak için giriş yap. Gmail veya e-posta/cep + şifre.</p>
 
     <a class="google-btn" id="googleBtn" href="#">
       <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -211,34 +226,35 @@
         <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.3 35.3 26.8 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
         <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.5l.1.1 6.2 5.2C39.2 36.3 44 31 44 24c0-1.3-.1-2.5-.4-3.5z"/>
       </svg>
-      Gmail ile devam et
+      <span data-i18n="googleContinue">Gmail ile devam et</span>
     </a>
 
-    <div class="divider">veya</div>
+    <div class="divider" data-i18n="or">veya</div>
 
-    <div class="segment" role="group" aria-label="Mod">
-      <button type="button" id="modeLogin" aria-pressed="true">Giriş</button>
-      <button type="button" id="modeRegister" aria-pressed="false">Kaydol</button>
+    <div class="segment" role="group" data-i18n-aria="mode" aria-label="Mod">
+      <button type="button" id="modeLogin" aria-pressed="true" data-i18n="signIn">Giriş</button>
+      <button type="button" id="modeRegister" aria-pressed="false" data-i18n="signUp">Kaydol</button>
     </div>
 
     <form id="authForm" autocomplete="off">
       <label>
-        E-posta veya cep no
-        <input id="identifier" name="identifier" autocomplete="off" inputmode="email" placeholder="ornek@mail.com veya 05xx..." required />
+        <span data-i18n="identifier">E-posta veya cep no</span>
+        <input id="identifier" name="identifier" autocomplete="off" inputmode="email" data-i18n-placeholder="identifierPh" placeholder="ornek@mail.com veya 05xx..." required />
       </label>
       <label>
-        Şifre
-        <input id="password" name="password" type="password" autocomplete="off" placeholder="En az 8 karakter" required minlength="8" />
+        <span data-i18n="password">Şifre</span>
+        <input id="password" name="password" type="password" autocomplete="off" data-i18n-placeholder="passwordPh" placeholder="En az 8 karakter" required minlength="8" />
       </label>
       <div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;opacity:0" aria-hidden="true">
         <label>Şirket URL<input type="text" id="companyUrl" name="company_url" tabindex="-1" autocomplete="off" /></label>
       </div>
-      <button class="btn" type="submit" id="submitBtn">Giriş yap</button>
+      <button class="btn" type="submit" id="submitBtn" data-i18n="doLogin">Giriş yap</button>
       <p class="hint" id="msg"></p>
     </form>
   </div>
 
   <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/site.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
@@ -254,6 +270,7 @@
       location.replace("./");
     }
 
+    const t = (key, vars) => (window.I18n ? I18n.t(key, vars) : key);
     let mode = "login";
     const els = {
       modeLogin: document.getElementById("modeLogin"),
@@ -272,7 +289,7 @@
       mode = next;
       els.modeLogin.setAttribute("aria-pressed", next === "login" ? "true" : "false");
       els.modeRegister.setAttribute("aria-pressed", next === "register" ? "true" : "false");
-      els.submitBtn.textContent = next === "login" ? "Giriş yap" : "Kaydol";
+      els.submitBtn.textContent = next === "login" ? t("doLogin") : t("doRegister");
       els.msg.className = "hint";
       els.msg.textContent = "";
     }
@@ -289,6 +306,8 @@
 
     els.modeLogin.addEventListener("click", () => setMode("login"));
     els.modeRegister.addEventListener("click", () => setMode("register"));
+
+    document.addEventListener("i18n:change", () => setMode(mode));
 
     els.form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -309,7 +328,7 @@
         SarjApi.setToken(data.token);
         location.href = "./";
       } catch (err) {
-        showError(err.message || "İşlem başarısız.");
+        showError(err.message || t("failGeneric"));
       } finally {
         els.submitBtn.disabled = false;
       }

@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Şarj Hesap" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" href="apple-touch-icon.png" />
-  <title>Şarj Geçmişi</title>
+  <title data-i18n="titleHistory">Şarj Geçmişi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
@@ -312,10 +312,10 @@
         <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="currentColor" d="M13.2 2.1 5.4 13.4c-.25.36 0 .86.44.86H11l-.9 7.4c-.08.7.82 1.1 1.26.56l7.8-11.3c.25-.36 0-.86-.44-.86H13.2l.9-7.4c.08-.7-.82-1.1-1.26-.56Z"/>
         </svg>
-        <h1>Şarj Hesap</h1>
+        <h1 data-i18n="appName">Şarj Hesap</h1>
       </a>
       <div class="top-actions">
-        <a class="icon-btn" href="./" aria-label="Hesaba dön" title="Geri">
+        <a class="icon-btn" href="./" data-i18n-aria="backHome" data-i18n-title="back" aria-label="Hesaba dön" title="Geri">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -326,46 +326,50 @@
     <section class="result" aria-live="polite">
       <div class="result__row">
         <div class="result__amp">
-          <span class="result__label">Süre</span>
+          <span class="result__label" data-i18n="duration">Süre</span>
           <div class="result__value">
             <span id="sumDays">0</span>
-            <small>gün</small>
+            <small data-i18n="days">gün</small>
           </div>
         </div>
         <div class="result__meta">
           <div><span>kWh</span><strong id="sumEnergy">0</strong></div>
-          <div><span>Ort/gün</span><strong id="sumAvgEnergy">0</strong></div>
-          <div><span>Kayıt</span><strong id="sumCount">0</strong></div>
+          <div><span data-i18n="avgDay">Ort/gün</span><strong id="sumAvgEnergy">0</strong></div>
+          <div><span data-i18n="records">Kayıt</span><strong id="sumCount">0</strong></div>
           <div class="is-cost"><span>≈₺</span><strong id="sumCost">0</strong></div>
         </div>
       </div>
       <div class="result__totals" id="sumNote">
-        <span>Km bilgisi yok</span>
+        <span data-i18n="noKm">Km bilgisi yok</span>
         <span class="tot-cost">—</span>
       </div>
     </section>
 
     <label>
-      Araç filtresi
+      <span data-i18n="vehicleFilter">Araç filtresi</span>
       <select id="vehicleFilter" autocomplete="off">
-        <option value="">Tüm araçlar</option>
+        <option value="" data-i18n="allVehicles">Tüm araçlar</option>
       </select>
     </label>
 
-    <p class="list-cap" id="listCap">Son 10 şarj</p>
+    <p class="list-cap" id="listCap" data-i18n="lastCharges">Son 10 şarj</p>
     <ul class="list" id="historyList"></ul>
-    <p class="empty is-hidden" id="emptyState">Henüz şarj kaydı yok.</p>
+    <p class="empty is-hidden" id="emptyState" data-i18n="noCharges">Henüz şarj kaydı yok.</p>
 
     <div class="actions actions--bottom">
-      <button type="button" class="btn btn-ghost" id="clearBtn">Geçmişi temizle</button>
+      <button type="button" class="btn btn-ghost" id="clearBtn" data-i18n="clearHistory">Geçmişi temizle</button>
     </div>
   </div>
 
   <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/site.js"></script>
   <script>
     if (!SarjApi.requireAuth("giris")) throw new Error("auth");
+
+    const t = (key, vars) => (window.I18n ? I18n.t(key, vars) : key);
+    const loc = () => (window.I18n && I18n.getLang() === "en" ? "en-GB" : "tr-TR");
 
     const els = {
       list: document.getElementById("historyList"),
@@ -384,7 +388,7 @@
     const HISTORY_LIMIT = 10;
 
     function formatNum(n, digits = 1) {
-      return Number(n).toLocaleString("tr-TR", {
+      return Number(n).toLocaleString(loc(), {
         minimumFractionDigits: 0,
         maximumFractionDigits: digits,
       });
@@ -392,17 +396,17 @@
 
     function formatMinutes(mins) {
       const m = Math.round(Number(mins) || 0);
-      if (m < 60) return `${m} dk`;
+      if (m < 60) return `${m} ${t("min")}`;
       const h = Math.floor(m / 60);
       const rem = m % 60;
-      if (rem === 0) return `${h} sa`;
-      return `${h} sa ${rem} dk`;
+      if (rem === 0) return `${h} ${t("hour")}`;
+      return `${h} ${t("hour")} ${rem} ${t("min")}`;
     }
 
     function formatDate(iso) {
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return "—";
-      return d.toLocaleString("tr-TR", {
+      return d.toLocaleString(loc(), {
         day: "2-digit",
         month: "short",
         year: "numeric",
@@ -456,18 +460,18 @@
 
       if (kmSpan != null && kmSpan > 0) {
         const left = [
-          `Mesafe <b>${formatNum(kmSpan, 0)}</b> km`,
-          `son <b>${formatNum(lastKm, 0)}</b>`,
+          `${t("distance")} <b>${formatNum(kmSpan, 0)}</b> km`,
+          `${t("lastShort")} <b>${formatNum(lastKm, 0)}</b>`,
         ];
-        if (avgKm != null) left.push(`ort. <b>${formatNum(avgKm, 0)}</b>/gün`);
+        if (avgKm != null) left.push(`${t("avgShort")} <b>${formatNum(avgKm, 0)}</b>/${t("days")}`);
         const right = kwhPer100 != null
           ? `≈<b>${formatNum(kwhPer100, 1)}</b> kWh/100km`
           : "—";
         els.sumNote.innerHTML = `<span>${left.join(" · ")}</span><span class="tot-cost">${right}</span>`;
       } else if (lastKm != null) {
-        els.sumNote.innerHTML = `<span>Son km <b>${formatNum(lastKm, 0)}</b></span><span class="tot-cost">2 kayıt gerekir</span>`;
+        els.sumNote.innerHTML = `<span>${t("lastKm")} <b>${formatNum(lastKm, 0)}</b></span><span class="tot-cost">${t("needTwo")}</span>`;
       } else {
-        els.sumNote.innerHTML = `<span>Km bilgisi yok</span><span class="tot-cost">—</span>`;
+        els.sumNote.innerHTML = `<span>${t("noKm")}</span><span class="tot-cost">—</span>`;
       }
     }
 
@@ -475,8 +479,8 @@
       const visible = list.slice(0, HISTORY_LIMIT);
       summarize(visible);
       els.listCap.textContent = list.length > HISTORY_LIMIT
-        ? `Son ${HISTORY_LIMIT} şarj · toplam ${list.length}`
-        : `Son ${Math.min(list.length, HISTORY_LIMIT)} şarj`;
+        ? t("lastChargesTotal", { n: HISTORY_LIMIT, t: list.length })
+        : t("lastChargesN", { n: Math.min(list.length, HISTORY_LIMIT) });
       els.empty.classList.toggle("is-hidden", visible.length > 0);
       els.clearBtn.style.display = list.length ? "block" : "none";
       els.list.innerHTML = "";
@@ -495,7 +499,7 @@
             <span class="item__date">${formatDate(row.at)}</span>
             <div class="item__right">
               <span class="item__cost">≈${formatNum(row.cost, 1)} ₺</span>
-              <button type="button" class="item__del" data-id="${row.id}" aria-label="Kaydı sil" title="Sil">
+              <button type="button" class="item__del" data-id="${row.id}" aria-label="${t("delRecord")}" title="${t("delete")}">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M5 7h14M10 11v6M14 11v6M9 7l1-2h4l1 2M8 7l1 12h6l1-12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -503,9 +507,9 @@
             </div>
           </div>
           <div class="item__meta">
-            <span><b>${row.vehicleName || "Araç"}</b></span>
+            <span><b>${row.vehicleName || t("defaultVehicle")}</b></span>
             <span><b>${row.from}%</b> → <b>${row.to}%</b></span>
-            <span><b>${row.amps} A</b> · ${row.phase === 3 ? "trifaze" : "monofaze"}</span>
+            <span><b>${row.amps} A</b> · ${row.phase === 3 ? t("phase3Lower") : t("phase1Lower")}</span>
             <span>${formatMinutes(row.minutes)}</span>
             <span>${formatNum(row.energy, 1)} kWh</span>
             ${priceHtml}
@@ -519,13 +523,15 @@
     async function loadVehicles() {
       const data = await SarjApi.api("/vehicles");
       const vehicles = data.vehicles || [];
-      els.vehicleFilter.innerHTML = `<option value="">Tüm araçlar</option>`;
+      const selected = els.vehicleFilter.value;
+      els.vehicleFilter.innerHTML = `<option value="">${t("allVehicles")}</option>`;
       for (const v of vehicles) {
         const opt = document.createElement("option");
         opt.value = v.id;
         opt.textContent = v.name;
         els.vehicleFilter.appendChild(opt);
       }
+      if (selected) els.vehicleFilter.value = selected;
     }
 
     async function loadCharges() {
@@ -546,40 +552,48 @@
       if (!btn) return;
       const id = btn.getAttribute("data-id");
       if (!id) return;
-      const ok = await SarjUi.confirm(
-        "Bu şarj kaydı silinecek.",
-        { title: "Kayıt silinsin mi?", tone: "danger", confirmText: "Sil", cancelText: "Vazgeç" }
-      );
+      const ok = await SarjUi.confirm(t("delChargeBody"), {
+        title: t("delChargeTitle"),
+        tone: "danger",
+        confirmText: t("delete"),
+        cancelText: t("cancel"),
+      });
       if (!ok) return;
       try {
         await SarjApi.api(`/charges/${id}`, { method: "DELETE" });
         await loadCharges();
-        SarjUi.toast("Kayıt silindi.", "ok");
+        SarjUi.toast(t("chargeDeleted"), "ok");
       } catch (err) {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || "Silinemedi.", "danger");
+        SarjUi.toast(err.message || t("deleteFail"), "danger");
       }
     });
 
     els.clearBtn.addEventListener("click", async () => {
-      const ok = await SarjUi.confirm(
-        "Tüm şarj geçmişin silinecek. Bu işlem geri alınamaz.",
-        { title: "Geçmiş temizlensin mi?", tone: "danger", confirmText: "Temizle", cancelText: "Vazgeç" }
-      );
+      const ok = await SarjUi.confirm(t("clearHistoryBody"), {
+        title: t("clearHistoryTitle"),
+        tone: "danger",
+        confirmText: t("clearConfirm"),
+        cancelText: t("cancel"),
+      });
       if (!ok) return;
       try {
         await SarjApi.api("/charges", { method: "DELETE" });
         await loadCharges();
-        SarjUi.toast("Geçmiş temizlendi.", "ok");
+        SarjUi.toast(t("historyCleared"), "ok");
       } catch (err) {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || "Silinemedi.", "danger");
+        SarjUi.toast(err.message || t("deleteFail"), "danger");
       }
+    });
+
+    document.addEventListener("i18n:change", () => {
+      loadVehicles().then(loadCharges).catch(() => {});
     });
 
     Promise.all([loadVehicles(), loadCharges()]).catch((err) => {
       if (err.status === 401) location.href = "giris";
-      else SarjUi.toast(err.message || "Geçmiş yüklenemedi.", "danger");
+      else SarjUi.toast(err.message || t("historyLoadFail"), "danger");
     });
   </script>
 </body>

@@ -183,10 +183,14 @@
   let toastTimer = null;
   let modalResolver = null;
 
+  function tt(key, fallback) {
+    return global.I18n && typeof I18n.t === "function" ? I18n.t(key) : fallback;
+  }
+
   function toneLabel(tone) {
-    if (tone === "danger") return "Uyarı";
-    if (tone === "warn") return "Dikkat";
-    return "Bilgi";
+    if (tone === "danger") return tt("danger", "Uyarı");
+    if (tone === "warn") return tt("warn", "Dikkat");
+    return tt("info", "Bilgi");
   }
 
   function showToast(text, tone = "ok") {
@@ -211,10 +215,11 @@
     title,
     text,
     tone = "ok",
-    confirmText = "Tamam",
+    confirmText,
     cancelText = null,
     input = null,
   }) {
+    if (confirmText == null) confirmText = tt("ok", "Tamam");
     ensureDom();
     return new Promise((resolve) => {
       if (modalResolver) closeModal(null);
@@ -308,31 +313,31 @@
 
   function alertBox(text, opts = {}) {
     return openModal({
-      title: opts.title || "Bilgi",
+      title: opts.title || tt("info", "Bilgi"),
       text,
       tone: opts.tone || "ok",
-      confirmText: opts.confirmText || "Tamam",
+      confirmText: opts.confirmText || tt("ok", "Tamam"),
       cancelText: null,
     });
   }
 
   function confirmBox(text, opts = {}) {
     return openModal({
-      title: opts.title || "Onay",
+      title: opts.title || tt("confirmTitle", "Onay"),
       text,
       tone: opts.tone || "warn",
-      confirmText: opts.confirmText || "Evet",
-      cancelText: opts.cancelText || "Vazgeç",
+      confirmText: opts.confirmText || tt("confirmYes", "Evet"),
+      cancelText: opts.cancelText || tt("cancel", "Vazgeç"),
     });
   }
 
   function promptBox(text, opts = {}) {
     return openModal({
-      title: opts.title || "Giriş",
+      title: opts.title || tt("promptTitle", "Giriş"),
       text,
       tone: opts.tone || "ok",
-      confirmText: opts.confirmText || "Kaydet",
-      cancelText: opts.cancelText || "Vazgeç",
+      confirmText: opts.confirmText || tt("save", "Kaydet"),
+      cancelText: opts.cancelText || tt("cancel", "Vazgeç"),
       input: {
         label: opts.label || "",
         type: opts.type || "text",

@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" href="apple-touch-icon.png" />
-  <title>Şarj Hesap</title>
+  <title data-i18n="titleHome">Şarj Hesap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
@@ -434,35 +434,35 @@
         <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="currentColor" d="M13.2 2.1 5.4 13.4c-.25.36 0 .86.44.86H11l-.9 7.4c-.08.7.82 1.1 1.26.56l7.8-11.3c.25-.36 0-.86-.44-.86H13.2l.9-7.4c.08-.7-.82-1.1-1.26-.56Z"/>
         </svg>
-        <h1>Şarj Hesap</h1>
+        <h1 data-i18n="appName">Şarj Hesap</h1>
       </div>
       <div class="top-actions">
-        <button type="button" class="icon-btn" id="priceBtn" aria-label="Birim fiyat" title="Birim fiyat">
+        <button type="button" class="icon-btn" id="priceBtn" data-i18n-aria="price" data-i18n-title="price" aria-label="Birim fiyat" title="Birim fiyat">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 3 4.5 3 4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <a class="icon-btn" id="historyBtn" href="gecmis" aria-label="Şarj geçmişi" title="Geçmiş">
+        <a class="icon-btn" id="historyBtn" href="gecmis" data-i18n-aria="history" data-i18n-title="history" aria-label="Şarj geçmişi" title="Geçmiş">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 8v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M3.5 12a8.5 8.5 0 1 0 2.2-5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <path d="M3.5 4.5v4h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </a>
-        <a class="icon-btn is-hidden" id="inboxBtn" href="bildirimler" aria-label="Geri bildirimler" title="Geri bildirimler">
+        <a class="icon-btn is-hidden" id="inboxBtn" href="bildirimler" data-i18n-aria="inbox" data-i18n-title="inbox" aria-label="Geri bildirimler" title="Geri bildirimler">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M4 6h16v12H4V6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
             <path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <span class="icon-btn__badge is-hidden" id="inboxBadge" aria-hidden="true"></span>
         </a>
-        <a class="icon-btn is-hidden" id="loginBtn" href="giris" aria-label="Giriş" title="Giriş">
+        <a class="icon-btn is-hidden" id="loginBtn" href="giris" data-i18n-aria="login" data-i18n-title="login" aria-label="Giriş" title="Giriş">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M14 7V6a2 2 0 0 0-2-2H5v16h7a2 2 0 0 0 2-2v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <path d="M21 12H10M14 8l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </a>
-        <button type="button" class="icon-btn is-hidden" id="logoutBtn" aria-label="Çıkış" title="Çıkış">
+        <button type="button" class="icon-btn is-hidden" id="logoutBtn" data-i18n-aria="logout" data-i18n-title="logout" aria-label="Çıkış" title="Çıkış">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M10 7V6a2 2 0 0 1 2-2h7v16h-7a2 2 0 0 1-2-2v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <path d="M3 12h11M10 8l-4 4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -474,7 +474,7 @@
     <section class="result calc is-hidden" id="resultSection" aria-live="polite">
       <div class="result__row">
         <div class="result__amp">
-          <span class="result__label">Şarj ayarı</span>
+          <span class="result__label" data-i18n="chargeSetup">Şarj ayarı</span>
           <div class="result__value">
             <span id="ampValue">—</span>
             <small>A</small>
@@ -483,12 +483,12 @@
         <div class="result__meta">
           <div><span>kWh</span><strong id="energyValue">—</strong></div>
           <div><span>kW</span><strong id="powerValue">—</strong></div>
-          <div><span>Süre</span><strong id="timeValue">—</strong></div>
+          <div><span data-i18n="duration">Süre</span><strong id="timeValue">—</strong></div>
           <div class="is-cost"><span>≈₺</span><strong id="costValue">—</strong></div>
         </div>
       </div>
       <div class="result__totals" id="vehicleTotals" aria-live="polite">
-        <span>Toplam <b id="totalEnergyValue">0</b> kWh</span>
+        <span><span data-i18n="total">Toplam</span> <b id="totalEnergyValue">0</b> kWh</span>
         <span class="tot-cost">≈<b id="totalCostValue">0</b> ₺</span>
       </div>
       <p class="hint" id="hintBox"></p>
@@ -496,40 +496,40 @@
 
     <section class="panel" id="setupPanel">
       <div class="empty-setup" id="emptySetup">
-        <p id="emptySetupText">Hesabına en az bir araç ekle. Sonra seçerek şarj kaydı tutabilirsin.</p>
-        <button type="button" class="btn btn-primary" id="startSetupBtn">Araç ekle</button>
+        <p id="emptySetupText" data-i18n="emptyVehicles">Hesabına en az bir araç ekle. Sonra seçerek şarj kaydı tutabilirsin.</p>
+        <button type="button" class="btn btn-primary" id="startSetupBtn" data-i18n="addVehicle">Araç ekle</button>
       </div>
 
       <div class="vehicle-block calc is-hidden" id="vehiclePicker">
         <div class="vehicle-row">
           <label style="margin:0">
-            Araç
-            <select id="vehicleSelect" aria-label="Araç seç" autocomplete="off"></select>
+            <span data-i18n="vehicle">Araç</span>
+            <select id="vehicleSelect" data-i18n-aria="selectVehicle" aria-label="Araç seç" autocomplete="off"></select>
           </label>
-          <button type="button" class="btn btn-ghost" id="editVehicleBtn">Düzenle</button>
+          <button type="button" class="btn btn-ghost" id="editVehicleBtn" data-i18n="edit">Düzenle</button>
           <button type="button" class="btn btn-primary" id="addVehicleBtn">+</button>
         </div>
         <div class="inline-field">
-          <span>Kilometre</span>
-          <input type="text" id="odometerKm" name="odometerKm" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="Opsiyonel · örn. 45230" />
+          <span data-i18n="odometer">Kilometre</span>
+          <input type="text" id="odometerKm" name="odometerKm" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" data-i18n-placeholder="odometerPh" placeholder="Opsiyonel · örn. 45230" />
         </div>
       </div>
 
       <form class="setup" id="setupForm" autocomplete="off">
         <div class="row-2">
           <label>
-            Araç
+            <span data-i18n="vehicle">Araç</span>
             <input type="text" id="vehicleName" name="vehicleName" autocomplete="off" maxlength="40" placeholder="ë-C4" />
           </label>
           <label>
-            Batarya (kWh)
+            <span data-i18n="battery">Batarya (kWh)</span>
             <input type="text" id="batteryKwh" name="batteryKwh" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="46.3" required />
           </label>
         </div>
         <div class="setup-actions">
-          <button type="button" class="btn btn-ghost" id="cancelSetupBtn">Vazgeç</button>
-          <button type="button" class="btn btn-danger is-hidden" id="deleteVehicleBtn">Sil</button>
-          <button type="submit" class="btn btn-primary" id="saveVehicleBtn">Kaydet</button>
+          <button type="button" class="btn btn-ghost" id="cancelSetupBtn" data-i18n="cancel">Vazgeç</button>
+          <button type="button" class="btn btn-danger is-hidden" id="deleteVehicleBtn" data-i18n="delete">Sil</button>
+          <button type="submit" class="btn btn-primary" id="saveVehicleBtn" data-i18n="save">Kaydet</button>
         </div>
       </form>
     </section>
@@ -537,16 +537,16 @@
     <section class="panel calc is-hidden" id="calcSection">
       <div class="form-grid">
         <div>
-          <label style="margin-bottom:0.25rem">Faz</label>
-          <div class="segment" role="group" aria-label="Faz seçimi">
-            <button type="button" id="phase1" aria-pressed="true">Monofaze</button>
-            <button type="button" id="phase3" aria-pressed="false">Trifaze</button>
+          <label style="margin-bottom:0.25rem" data-i18n="phase">Faz</label>
+          <div class="segment" role="group" data-i18n-aria="phaseSelect" aria-label="Faz seçimi">
+            <button type="button" id="phase1" aria-pressed="true" data-i18n="singlePhase">Monofaze</button>
+            <button type="button" id="phase3" aria-pressed="false" data-i18n="threePhase">Trifaze</button>
           </div>
         </div>
 
         <div class="range-block">
           <div class="range-block__top">
-            <span>Mevcut</span>
+            <span data-i18n="currentSoc">Mevcut</span>
             <strong id="currentLabel">20%</strong>
           </div>
           <input type="range" id="currentSoc" min="0" max="100" value="20" />
@@ -554,7 +554,7 @@
 
         <div class="range-block">
           <div class="range-block__top">
-            <span>Hedef</span>
+            <span data-i18n="targetSoc">Hedef</span>
             <strong id="targetLabel">100%</strong>
           </div>
           <input type="range" id="targetSoc" min="1" max="100" value="100" />
@@ -562,7 +562,7 @@
 
         <div class="range-block">
           <div class="range-block__top">
-            <span>Süre</span>
+            <span data-i18n="duration">Süre</span>
             <strong id="durationLabel">8 sa</strong>
           </div>
           <input type="range" id="durationSlider" min="15" max="720" step="15" value="480" />
@@ -570,18 +570,19 @@
 
         <div class="range-block">
           <div class="range-block__top">
-            <span>Amper</span>
+            <span data-i18n="amps">Amper</span>
             <strong id="ampLabel">16 A</strong>
           </div>
           <input type="range" id="ampSlider" min="8" max="32" step="1" value="16" />
         </div>
 
-        <button type="button" class="btn btn-primary btn-charge" id="chargeBtn">Şarj et</button>
+        <button type="button" class="btn btn-primary btn-charge" id="chargeBtn" data-i18n="charge">Şarj et</button>
       </div>
     </section>
   </div>
 
   <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/site.js"></script>
   <script>
@@ -596,6 +597,8 @@
     const GUEST_VEHICLE_KEY = "sarj_guest_vehicle";
     const GUEST_PRICE_KEY = "sarj_guest_price";
     const loggedIn = SarjApi.isLoggedIn();
+    const t = (key, vars) => (window.I18n ? I18n.t(key, vars) : key);
+    const loc = () => (window.I18n && I18n.getLang() === "en" ? "en-GB" : "tr-TR");
 
     const els = {
       emptySetup: document.getElementById("emptySetup"),
@@ -655,7 +658,7 @@
     let priceSource = null;
 
     function defaultGuestVehicle() {
-      return { id: "guest", name: "Araç", batteryKwh: 50, phase: 1 };
+      return { id: "guest", name: t("defaultVehicle"), batteryKwh: 50, phase: 1 };
     }
 
     function loadGuestVehicle() {
@@ -665,9 +668,10 @@
         const v = JSON.parse(raw);
         const batteryKwh = Number(v && v.batteryKwh);
         if (!Number.isFinite(batteryKwh) || batteryKwh <= 0) return defaultGuestVehicle();
+        const fallback = t("defaultVehicle");
         return {
           id: "guest",
-          name: String((v && v.name) || "Araç").trim().slice(0, 40) || "Araç",
+          name: String((v && v.name) || fallback).trim().slice(0, 40) || fallback,
           batteryKwh,
           phase: Number(v.phase) === 3 ? 3 : 1,
         };
@@ -726,10 +730,16 @@
       els.addVehicleBtn.classList.toggle("is-hidden", !loggedIn);
       const kmField = els.odometerKm.closest(".inline-field");
       if (kmField) kmField.classList.toggle("is-hidden", !loggedIn);
-      els.chargeBtn.textContent = loggedIn ? "Şarj et" : "Kayıt için giriş yap";
+      els.chargeBtn.textContent = loggedIn ? t("charge") : t("chargeLogin");
       if (!loggedIn) {
         els.vehicleTotals.innerHTML =
-          "<span>Misafir modu</span><span class=\"tot-cost\">kayıt tutulmaz</span>";
+          `<span>${t("guestMode")}</span><span class="tot-cost">${t("noRecords")}</span>`;
+      } else {
+        els.vehicleTotals.innerHTML =
+          `<span><span data-i18n="total">${t("total")}</span> <b id="totalEnergyValue">0</b> kWh</span>` +
+          `<span class="tot-cost">≈<b id="totalCostValue">0</b> ₺</span>`;
+        els.totalEnergyValue = document.getElementById("totalEnergyValue");
+        els.totalCostValue = document.getElementById("totalCostValue");
       }
     }
 
@@ -738,12 +748,12 @@
       if (n <= 0) {
         els.inboxBadge.textContent = "";
         els.inboxBadge.classList.add("is-hidden");
-        els.inboxBtn.setAttribute("aria-label", "Geri bildirimler");
+        els.inboxBtn.setAttribute("aria-label", t("inbox"));
         return;
       }
       els.inboxBadge.textContent = n > 99 ? "99+" : String(n);
       els.inboxBadge.classList.remove("is-hidden");
-      els.inboxBtn.setAttribute("aria-label", `Geri bildirimler, ${n} okunmamış`);
+      els.inboxBtn.setAttribute("aria-label", t("inboxUnread", { n }));
     }
 
     async function refreshAdminInbox() {
@@ -772,10 +782,10 @@
     }
 
     function formatPriceUpdatedAt(iso) {
-      if (!iso) return "henüz yok";
+      if (!iso) return t("never");
       const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return "henüz yok";
-      return d.toLocaleString("tr-TR", {
+      if (Number.isNaN(d.getTime())) return t("never");
+      return d.toLocaleString(loc(), {
         day: "2-digit",
         month: "short",
         year: "numeric",
@@ -801,15 +811,15 @@
       return Number.isFinite(v) ? clamp(v, MIN_MINUTES, MAX_MINUTES) : 480;
     }
     function formatNum(n, digits = 1) {
-      return n.toLocaleString("tr-TR", { minimumFractionDigits: 0, maximumFractionDigits: digits });
+      return n.toLocaleString(loc(), { minimumFractionDigits: 0, maximumFractionDigits: digits });
     }
     function formatMinutes(mins, compact = false) {
       const m = Math.round(mins);
-      if (m < 60) return compact ? `${m}d` : `${m} dk`;
+      if (m < 60) return compact ? `${m}${t("minShort")}` : `${m} ${t("min")}`;
       const h = Math.floor(m / 60);
       const rem = m % 60;
-      if (rem === 0) return compact ? `${h}s` : `${h} sa`;
-      return compact ? `${h}:${String(rem).padStart(2, "0")}` : `${h} sa ${rem} dk`;
+      if (rem === 0) return compact ? `${h}${t("hourCompact")}` : `${h} ${t("hour")}`;
+      return compact ? `${h}:${String(rem).padStart(2, "0")}` : `${h} ${t("hour")} ${rem} ${t("min")}`;
     }
     function powerFromAmps(amps, phaseCount) {
       return phaseCount === 3 ? (SQRT3 * V_THREE * amps) / 1000 : (V_SINGLE * amps) / 1000;
@@ -907,7 +917,7 @@
       if (exact > MAX_AMP + 0.2) {
         const neededMins = clampMinutes((energy / powerFromAmps(MAX_AMP, phase)) * 60);
         els.durationSlider.value = String(neededMins);
-        note = { level: "warn", text: `32 A sınır: süre ${formatMinutes(neededMins, true)} yapıldı.` };
+        note = { level: "warn", text: t("ampLimit", { time: formatMinutes(neededMins, true) }) };
       }
 
       updateLabels();
@@ -932,7 +942,7 @@
       const exactMins = (energy / powerFromAmps(amps, phase)) * 60;
       els.durationSlider.value = String(clampMinutes(exactMins));
       if (exactMins > MAX_MINUTES + 1) {
-        note = { level: "danger", text: `~${formatMinutes(exactMins, true)} gerekir; üst sınır 12s.` };
+        note = { level: "danger", text: t("tooLong", { time: formatMinutes(exactMins, true) }) };
       }
       updateLabels();
       updateResult(note);
@@ -1015,7 +1025,10 @@
       els.cancelSetupBtn.style.visibility = vehicles.length ? "visible" : "hidden";
 
       if (editingId && vehicle) {
-        els.vehicleName.value = vehicle.name === "Araç" ? "" : vehicle.name;
+        els.vehicleName.value =
+          vehicle.name === "Araç" || vehicle.name === "Vehicle" || vehicle.name === t("defaultVehicle")
+            ? ""
+            : vehicle.name;
         els.batteryKwh.value = String(vehicle.batteryKwh);
       } else {
         els.vehicleName.value = "";
@@ -1069,37 +1082,34 @@
     }
 
     async function editUnitPrice() {
-      let hint =
-        "Üç zamanlı gece (22:00–06:00) birim fiyatı.\n" +
-        "Vergiler dahil tahmini tutar kullanılır.\n" +
-        `Son güncelleme: ${formatPriceUpdatedAt(priceUpdatedAt)}`;
-      if (priceSource) hint += `\nKaynak: ${priceSource}`;
+      let hint = t("priceHint", { when: formatPriceUpdatedAt(priceUpdatedAt) });
+      if (priceSource) hint += `\n${t("source")}: ${priceSource}`;
 
       try {
         const data = await SarjApi.api("/tariff?refresh=1");
         if (data.user) applyUserPrice(data.user);
         if (data.tariff) {
-          const t = data.tariff;
-          if (t.online && t.pricePerKwh > 0) {
-            unitPrice = Number(t.pricePerKwh);
-            priceUpdatedAt = t.updatedAt || priceUpdatedAt;
+          const tariff = data.tariff;
+          if (tariff.online && tariff.pricePerKwh > 0) {
+            unitPrice = Number(tariff.pricePerKwh);
+            priceUpdatedAt = tariff.updatedAt || priceUpdatedAt;
             priceSource = "online";
             if (!loggedIn) saveGuestPrice(unitPrice, priceUpdatedAt, priceSource);
           }
           hint =
-            (t.label || "Mesken üç zamanlı · Gece") + "\n" +
-            (t.taxNote || "Vergiler dahil tahmini") + "\n" +
-            `Son güncelleme: ${formatPriceUpdatedAt(t.updatedAt || priceUpdatedAt)}\n` +
-            `Kaynak: ${t.online ? "online" : (t.source || priceSource || "önbellek")}` +
-            (t.online ? "" : "\n(Online alınamadı; son güncel fiyat)");
+            (tariff.label || "Mesken üç zamanlı · Gece") + "\n" +
+            (tariff.taxNote || "Vergiler dahil tahmini") + "\n" +
+            t("lastUpdate", { when: formatPriceUpdatedAt(tariff.updatedAt || priceUpdatedAt) }) + "\n" +
+            `${t("source")}: ${tariff.online ? "online" : (tariff.source || priceSource || "cache")}` +
+            (tariff.online ? "" : "\n" + t("onlineFail"));
         }
       } catch {
-        hint += "\n(Online alınamadı; son güncel fiyat)";
+        hint += "\n" + t("onlineFail");
       }
 
       const value = await SarjUi.prompt(hint, {
-        title: "Birim fiyat",
-        label: "₺ / kWh",
+        title: t("unitPriceTitle"),
+        label: t("unitPriceLabel"),
         type: "number",
         inputMode: "decimal",
         value: Number(unitPrice.toFixed(4)),
@@ -1107,14 +1117,14 @@
         min: 0.01,
         max: 100,
         step: 0.01,
-        confirmText: "Kaydet",
-        cancelText: "Vazgeç",
+        confirmText: t("save"),
+        cancelText: t("cancel"),
         tone: "ok",
       });
       if (value == null) return;
       const price = Number(String(value).replace(",", "."));
       if (!Number.isFinite(price) || price <= 0 || price > 100) {
-        SarjUi.toast("Geçerli birim fiyat gir.", "warn");
+        SarjUi.toast(t("invalidPrice"), "warn");
         return;
       }
       if (!loggedIn) {
@@ -1124,7 +1134,7 @@
         saveGuestPrice(unitPrice, priceUpdatedAt, priceSource);
         syncAmpFromDuration();
         SarjUi.toast(
-          `Birim fiyat: ${formatNum(unitPrice, 2)} ₺/kWh · ${formatPriceUpdatedAt(priceUpdatedAt)}`,
+          t("priceSaved", { price: formatNum(unitPrice, 2), when: formatPriceUpdatedAt(priceUpdatedAt) }),
           "ok"
         );
         return;
@@ -1138,12 +1148,12 @@
         unitPrice = Number(data.user?.pricePerKwh) > 0 ? Number(data.user.pricePerKwh) : price;
         syncAmpFromDuration();
         SarjUi.toast(
-          `Birim fiyat: ${formatNum(unitPrice, 2)} ₺/kWh · ${formatPriceUpdatedAt(priceUpdatedAt)}`,
+          t("priceSaved", { price: formatNum(unitPrice, 2), when: formatPriceUpdatedAt(priceUpdatedAt) }),
           "ok"
         );
       } catch (err) {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || "Fiyat kaydedilemedi.", "danger");
+        SarjUi.toast(err.message || t("priceSaveFail"), "danger");
       }
     }
 
@@ -1204,7 +1214,7 @@
       if (kmRaw !== "") {
         const km = Number(kmRaw);
         if (!Number.isFinite(km) || km < 0) {
-          SarjUi.toast("Geçerli bir km gir.", "warn");
+          SarjUi.toast(t("invalidKm"), "warn");
           els.odometerKm.focus();
           return;
         }
@@ -1218,15 +1228,12 @@
         } catch (err) {
           if (err.status === 401) return;
           if (err.code === "DUPLICATE_HOUR") {
-            const ok = await SarjUi.confirm(
-              "Bu saatte bu araç için zaten bir şarj kaydı var.\n\nMükerreri önlemek için önce Geçmiş’ten o kaydı silmen gerekir.\n\nYine de eklemek istiyor musun?",
-              {
-                title: "Mükerrer kayıt",
-                tone: "warn",
-                confirmText: "Yine de ekle",
-                cancelText: "Vazgeç",
-              }
-            );
+            const ok = await SarjUi.confirm(t("dupBody"), {
+              title: t("dupTitle"),
+              tone: "warn",
+              confirmText: t("dupConfirm"),
+              cancelText: t("cancel"),
+            });
             if (!ok) return;
             await saveCharge(payload, { force: true });
           } else {
@@ -1245,10 +1252,10 @@
         els.currentSoc.value = String(target);
         syncAmpFromDuration();
         await loadVehicleTotals();
-        SarjUi.toast("Şarj eklendi.", "ok");
+        SarjUi.toast(t("charged"), "ok");
       } catch (err) {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || "Kayıt başarısız.", "danger");
+        SarjUi.toast(err.message || t("chargeFail"), "danger");
       } finally {
         els.chargeBtn.disabled = getSoc().delta <= 0;
       }
@@ -1284,19 +1291,21 @@
 
     els.deleteVehicleBtn.addEventListener("click", async () => {
       if (!loggedIn || !editingId) return;
-      const ok = await SarjUi.confirm(
-        "Bu araç ve ona ait şarj kayıtları silinecek.",
-        { title: "Araç silinsin mi?", tone: "danger", confirmText: "Sil", cancelText: "Vazgeç" }
-      );
+      const ok = await SarjUi.confirm(t("delVehicleBody"), {
+        title: t("delVehicleTitle"),
+        tone: "danger",
+        confirmText: t("delete"),
+        cancelText: t("cancel"),
+      });
       if (!ok) return;
       try {
         await SarjApi.api(`/vehicles/${editingId}`, { method: "DELETE" });
         hideSetup();
         await loadVehicles();
-        SarjUi.toast("Araç silindi.", "ok");
+        SarjUi.toast(t("vehicleDeleted"), "ok");
       } catch (err) {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || "Silinemedi.", "danger");
+        SarjUi.toast(err.message || t("deleteFail"), "danger");
       }
     });
 
@@ -1308,8 +1317,9 @@
         return;
       }
 
+      const fallbackName = t("defaultVehicle");
       const payload = {
-        name: (els.vehicleName.value || "Araç").trim().slice(0, 40) || "Araç",
+        name: (els.vehicleName.value || fallbackName).trim().slice(0, 40) || fallbackName,
         batteryKwh,
         phase,
       };
@@ -1328,7 +1338,7 @@
           fillVehicleSelect();
           hideSetup();
           selectVehicle("guest");
-          SarjUi.toast("Araç ayarı kaydedildi (yalnızca bu cihazda).", "ok");
+          SarjUi.toast(t("guestVehicleSaved"), "ok");
           return;
         }
         if (editingId) {
@@ -1348,16 +1358,23 @@
         await loadVehicles();
       } catch (err) {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || "Kaydedilemedi.", "danger");
+        SarjUi.toast(err.message || t("saveFail"), "danger");
       } finally {
         els.saveVehicleBtn.disabled = false;
       }
     });
 
+    document.addEventListener("i18n:change", () => {
+      updateAuthChrome();
+      if (loggedIn && vehicle) loadVehicleTotals();
+      updateLabels();
+      if (vehicle) updateResult(null);
+    });
+
     updateAuthChrome();
     Promise.all([loadSettings(), loadVehicles(), refreshAdminInbox()]).catch((err) => {
       if (loggedIn && err.status === 401) location.href = "giris";
-      else if (loggedIn) SarjUi.toast(err.message || "Araçlar yüklenemedi.", "danger");
+      else if (loggedIn) SarjUi.toast(err.message || t("vehiclesFail"), "danger");
     });
   </script>
 </body>

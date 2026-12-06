@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Şarj Hesap" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" href="apple-touch-icon.png" />
-  <title>Geri bildirimler</title>
+  <title data-i18n="titleInbox">Geri bildirimler</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
@@ -57,6 +57,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.6rem;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
     }
     .brand {
       display: flex;
@@ -182,28 +188,34 @@
         <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="currentColor" d="M13.2 2.1 5.4 13.4c-.25.36 0 .86.44.86H11l-.9 7.4c-.08.7.82 1.1 1.26.56l7.8-11.3c.25-.36 0-.86-.44-.86H13.2l.9-7.4c.08-.7-.82-1.1-1.26-.56Z"/>
         </svg>
-        <h1>Geri bildirimler</h1>
+        <h1 data-i18n="inboxTitle">Geri bildirimler</h1>
       </a>
-      <a class="icon-btn" href="./" aria-label="Ana sayfa" title="Geri">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </a>
+      <div class="top-actions">
+        <a class="icon-btn" href="./" data-i18n-aria="home" data-i18n-title="back" aria-label="Ana sayfa" title="Geri">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
     </header>
 
     <div class="toolbar">
-      <p class="list-cap" id="listCap">Yükleniyor…</p>
-      <button type="button" class="btn btn-ghost" id="readAllBtn">Tümünü okundu</button>
+      <p class="list-cap" id="listCap" data-i18n="loading">Yükleniyor…</p>
+      <button type="button" class="btn btn-ghost" id="readAllBtn" data-i18n="markAllRead">Tümünü okundu</button>
     </div>
     <ul class="list" id="msgList"></ul>
-    <p class="empty is-hidden" id="emptyState">Henüz geri bildirim yok.</p>
+    <p class="empty is-hidden" id="emptyState" data-i18n="noFeedback">Henüz geri bildirim yok.</p>
   </div>
 
   <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/site.js"></script>
   <script>
     if (!SarjApi.requireAuth("giris")) throw new Error("auth");
+
+    const t = (key, vars) => (window.I18n ? I18n.t(key, vars) : key);
+    const loc = () => (window.I18n && I18n.getLang() === "en" ? "en-GB" : "tr-TR");
 
     const els = {
       list: document.getElementById("msgList"),
@@ -216,7 +228,7 @@
       if (!iso) return "—";
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return "—";
-      return d.toLocaleString("tr-TR", {
+      return d.toLocaleString(loc(), {
         day: "2-digit",
         month: "short",
         year: "numeric",
@@ -236,7 +248,7 @@
     async function ensureAdmin() {
       const data = await SarjApi.api("/me");
       if (!data.user || !data.user.isAdmin) {
-        SarjUi.toast("Bu sayfa yalnızca yönetici için.", "warn");
+        SarjUi.toast(t("adminOnly"), "warn");
         location.replace("./");
         return false;
       }
@@ -248,21 +260,21 @@
       const list = data.messages || [];
       const unread = list.filter((m) => m.unread).length;
       els.listCap.textContent = unread
-        ? `${list.length} mesaj · ${unread} okunmamış`
-        : `${list.length} mesaj`;
+        ? t("messagesUnread", { n: list.length, u: unread })
+        : t("messagesCount", { n: list.length });
       els.readAllBtn.disabled = unread === 0;
       els.empty.classList.toggle("is-hidden", list.length > 0);
       els.list.innerHTML = list.map((m) => `
         <li class="msg ${m.unread ? "is-unread" : ""}" data-id="${escapeHtml(m.id)}">
           <div class="msg__top">
-            <span class="msg__name">${escapeHtml(m.name)}${m.unread ? " · yeni" : ""}</span>
+            <span class="msg__name">${escapeHtml(m.name)}${m.unread ? " · " + t("newBadge") : ""}</span>
             <span class="msg__time">${escapeHtml(formatWhen(m.createdAt))}</span>
           </div>
           <div class="msg__email"><a href="mailto:${escapeHtml(m.email)}">${escapeHtml(m.email)}</a></div>
           <div class="msg__body">${escapeHtml(m.message)}</div>
           <div class="msg__actions">
-            ${m.unread ? '<button type="button" class="btn btn-ghost" data-act="read">Okundu</button>' : ""}
-            <button type="button" class="btn btn-danger" data-act="del">Sil</button>
+            ${m.unread ? `<button type="button" class="btn btn-ghost" data-act="read">${t("markRead")}</button>` : ""}
+            <button type="button" class="btn btn-danger" data-act="del">${t("deleteMsg")}</button>
           </div>
         </li>
       `).join("");
@@ -280,23 +292,23 @@
           await SarjApi.api(`/admin/messages/${id}/read`, { method: "POST", body: "{}" });
           await loadMessages();
         } else if (act === "del") {
-          const ok = await SarjUi.confirm("Bu mesaj silinsin mi?", {
-            title: "Sil",
+          const ok = await SarjUi.confirm(t("deleteMsgQ"), {
+            title: t("delete"),
             tone: "danger",
-            confirmText: "Sil",
-            cancelText: "Vazgeç",
+            confirmText: t("delete"),
+            cancelText: t("cancel"),
           });
           if (!ok) return;
           await SarjApi.api(`/admin/messages/${id}`, { method: "DELETE" });
           await loadMessages();
-          SarjUi.toast("Silindi.", "ok");
+          SarjUi.toast(t("deleted"), "ok");
         }
       } catch (err) {
         if (err.status === 401 || err.status === 403) {
           location.href = "./";
           return;
         }
-        SarjUi.toast(err.message || "İşlem başarısız.", "danger");
+        SarjUi.toast(err.message || t("failGeneric"), "danger");
       }
     });
 
@@ -304,17 +316,21 @@
       try {
         await SarjApi.api("/admin/messages/read-all", { method: "POST", body: "{}" });
         await loadMessages();
-        SarjUi.toast("Tümü okundu.", "ok");
+        SarjUi.toast(t("allRead"), "ok");
       } catch (err) {
-        SarjUi.toast(err.message || "İşlem başarısız.", "danger");
+        SarjUi.toast(err.message || t("failGeneric"), "danger");
       }
+    });
+
+    document.addEventListener("i18n:change", () => {
+      loadMessages().catch(() => {});
     });
 
     ensureAdmin()
       .then((ok) => (ok ? loadMessages() : null))
       .catch((err) => {
         if (err.status === 401) return;
-        SarjUi.toast(err.message || "Yüklenemedi.", "danger");
+        SarjUi.toast(err.message || t("loadFail"), "danger");
       });
   </script>
 </body>
