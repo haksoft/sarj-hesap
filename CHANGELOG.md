@@ -1,6 +1,10 @@
-﻿# Sürüm notları
+# Sürüm notları
 
 `version.php` ile aynı numarayı kullan.
+
+## 1.1.14 — 2026-12-07
+
+- Kilometre ve faz seçimi yüksekliği ikon satırıyla eşitlendi
 
 ## 1.1.13 — 2026-12-07
 

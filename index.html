@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/theme.css?v=1.1.13" />
+  <link rel="stylesheet" href="css/theme.css?v=1.1.14" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     .app {
@@ -327,26 +327,39 @@
     }
     .inline-field input {
       margin: 0;
+      height: 2.25rem;
+      padding: 0 0.75rem;
+      font-size: 1rem;
+      line-height: 1.1;
+      box-sizing: border-box;
     }
     .segment {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.25rem;
-      padding: 0.2rem;
+      gap: 0.2rem;
+      height: 2.25rem;
+      padding: 0.15rem;
+      box-sizing: border-box;
       border: 1px solid var(--line);
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.03);
+      align-items: stretch;
     }
     .segment button {
       border: 0;
       border-radius: 8px;
-      padding: 0.7rem 0.35rem;
+      padding: 0 0.35rem;
       background: transparent;
       color: var(--muted);
       font: inherit;
-      font-size: 1.05rem;
+      font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      height: 100%;
     }
     .segment button[aria-pressed="true"] {
       background: linear-gradient(135deg, var(--accent), #5eead4 55%, var(--accent-2));
@@ -588,10 +601,10 @@
     </section>
   </div>
 
-  <script src="js/api.js?v=1.1.13"></script>
-  <script src="js/i18n.js?v=1.1.13"></script>
-  <script src="js/ui.js?v=1.1.13"></script>
-  <script src="js/site.js?v=1.1.13"></script>
+  <script src="js/api.js?v=1.1.14"></script>
+  <script src="js/i18n.js?v=1.1.14"></script>
+  <script src="js/ui.js?v=1.1.14"></script>
+  <script src="js/site.js?v=1.1.14"></script>
   <script>
     const V_SINGLE = 230;
     const V_THREE = 400;
