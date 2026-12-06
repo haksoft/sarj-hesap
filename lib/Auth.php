@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 final class Auth
 {
-    public static function publicUser(array $user): array
+    public static function publicUser(array $user, ?PDO $pdo = null): array
     {
         $price = isset($user['price_per_kwh']) ? (float) $user['price_per_kwh'] : 3.5;
         if ($price <= 0) {
@@ -19,7 +19,26 @@ final class Auth
             'pricePerKwh' => $price,
             'priceUpdatedAt' => $user['price_updated_at'] ?? null,
             'priceSource' => $user['price_source'] ?? null,
+            'isAdmin' => $pdo ? self::isAdmin($pdo, $user) : false,
         ];
+    }
+
+    /** Sistemdeki ilk kayıtlı kullanıcı admin sayılır. */
+    public static function isAdmin(PDO $pdo, array $user): bool
+    {
+        $stmt = $pdo->query('SELECT id FROM users ORDER BY created_at ASC, id ASC LIMIT 1');
+        $firstId = $stmt ? $stmt->fetchColumn() : false;
+        return $firstId !== false && (string) $firstId === (string) ($user['id'] ?? '');
+    }
+
+    /** @param array<string, mixed> $config */
+    public static function requireAdmin(PDO $pdo, array $config): array
+    {
+        $user = self::requireUser($pdo, $config);
+        if (!self::isAdmin($pdo, $user)) {
+            Http::json(['error' => 'Yetki yok.'], 403);
+        }
+        return $user;
     }
 
     public static function findById(PDO $pdo, string $id): ?array
@@ -54,7 +73,8 @@ final class Auth
         return $row ?: null;
     }
 
-    public static function requireUser(PDO $pdo, array $config): array
+    /** @param array<string, mixed> $config */
+    public static function optionalUser(PDO $pdo, array $config): ?array
     {
         $header = $_SERVER['HTTP_AUTHORIZATION']
             ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
@@ -74,21 +94,25 @@ final class Auth
         if (stripos($header, 'Bearer ') === 0) {
             $token = trim(substr($header, 7));
         }
-
         if (!$token) {
-            Http::json(['error' => 'Oturum gerekli.'], 401);
+            return null;
         }
 
         $payload = Jwt::decode($token, $config['jwt_secret']);
         if (!$payload || empty($payload['sub'])) {
-            Http::json(['error' => 'Oturum geçersiz.'], 401);
+            return null;
         }
 
-        $user = self::findById($pdo, (string) $payload['sub']);
+        return self::findById($pdo, (string) $payload['sub']);
+    }
+
+    /** @param array<string, mixed> $config */
+    public static function requireUser(PDO $pdo, array $config): array
+    {
+        $user = self::optionalUser($pdo, $config);
         if (!$user) {
-            Http::json(['error' => 'Oturum geçersiz.'], 401);
+            Http::json(['error' => 'Oturum gerekli.'], 401);
         }
-
         return $user;
     }
 

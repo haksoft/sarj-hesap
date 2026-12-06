@@ -30,7 +30,8 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   message TEXT NOT NULL,
   ip TEXT,
   user_agent TEXT,
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  read_at TEXT
 );
 SQL);
         // Eski şemada action sütunu yoksa ekle
@@ -39,6 +40,7 @@ SQL);
         } catch (Throwable $e) {
             // sütun zaten var
         }
+        Database::ensureColumn($pdo, 'contact_messages', 'read_at', 'TEXT');
     }
 
     public static function normalizeAction(string $action): string

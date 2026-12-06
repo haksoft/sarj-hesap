@@ -3,7 +3,7 @@
 Ev tipi elektrikli araç şarjı için kWh ve tutar hesabı. Birden fazla araç, şarj geçmişi, Gmail veya e-posta/cep ile giriş.
 
 Canlı: [sarj.haksoft.tr](https://sarj.haksoft.tr)  
-Haksoft · [MIT](LICENSE)
+Haksoft · [MIT](LICENSE) · sürüm: `version.php` / [CHANGELOG](CHANGELOG.md)
 
 ## Ne işe yarar?
 
@@ -12,6 +12,7 @@ Haksoft · [MIT](LICENSE)
 - Araç bazlı geçmiş (km opsiyonel)
 - Mesken üç zamanlı gece tarifesi (çekilemezse son kayıtlı fiyat)
 - Footer’dan iletişim formu
+- Girişsiz kullanım (hesap tutulmaz; kayıt için giriş gerekir)
 
 ## Kurulum
 
@@ -71,6 +72,14 @@ Kısaca: sırları ve sqlite’ı commit etme; `data/` ve `lib/` Apache ile enge
 | `POST /contact` | iletişim |
 | `GET /tariff` | gece tarifesi |
 | `/vehicles` · `/charges` | JWT gerekir |
+
+## Sürüm
+
+Her yayın/yüklemede:
+
+1. `version.php` içinde `version` ve `released` güncelle (örn. `1.0.1`)
+2. `CHANGELOG.md` üstüne kısa not ekle
+3. Footer ve `GET /api/health` bu değeri gösterir
 
 ## Not
 

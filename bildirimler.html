@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1628" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Şarj Hesap" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" href="apple-touch-icon.png" />
+  <title>Geri bildirimler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #07101c;
+      --ink: #e8eef7;
+      --muted: #8fa3bc;
+      --line: rgba(232, 238, 247, 0.12);
+      --accent: #2ec4b6;
+      --danger: #ff6b6b;
+      --pad: 1.25rem;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --font: "Manrope", sans-serif;
+      --display: "Sora", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg-deep);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 18px;
+    }
+    body {
+      background:
+        radial-gradient(100% 70% at 0% 0%, rgba(46, 196, 182, 0.18), transparent 50%),
+        linear-gradient(180deg, #0d1b31 0%, var(--bg-deep) 60%);
+      background-attachment: fixed;
+    }
+    .app {
+      width: min(420px, 100%);
+      margin: 0 auto;
+      padding:
+        calc(1rem + env(safe-area-inset-top, 0px))
+        max(var(--pad), env(safe-area-inset-right, 0px))
+        calc(1.1rem + var(--safe-b))
+        max(var(--pad), env(safe-area-inset-left, 0px));
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+    .brand__mark {
+      width: 1.45rem;
+      height: 1.45rem;
+      flex-shrink: 0;
+      color: var(--accent);
+      display: block;
+    }
+    .brand h1 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.18rem;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.4rem;
+      height: 2.4rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .icon-btn svg { width: 1.2rem; height: 1.2rem; display: block; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .list-cap {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 0.55rem 0.75rem;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    .btn-danger {
+      background: rgba(255, 107, 107, 0.16);
+      color: var(--danger);
+      border: 1px solid rgba(255, 107, 107, 0.35);
+    }
+    .list {
+      list-style: none;
+      display: grid;
+      gap: 0.55rem;
+    }
+    .msg {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.75rem 0.85rem;
+      background: rgba(16, 32, 56, 0.55);
+      display: grid;
+      gap: 0.4rem;
+    }
+    .msg.is-unread {
+      border-color: rgba(46, 196, 182, 0.45);
+      background: rgba(46, 196, 182, 0.08);
+    }
+    .msg__top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: baseline;
+    }
+    .msg__name { font-weight: 800; font-size: 1.02rem; }
+    .msg__time { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+    .msg__email a {
+      color: var(--accent);
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .msg__body {
+      color: var(--ink);
+      font-size: 0.98rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+    .msg__actions {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: 0.15rem;
+    }
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 1.5rem 0.5rem;
+    }
+    .is-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <a class="brand" href="./">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M13.2 2.1 5.4 13.4c-.25.36 0 .86.44.86H11l-.9 7.4c-.08.7.82 1.1 1.26.56l7.8-11.3c.25-.36 0-.86-.44-.86H13.2l.9-7.4c.08-.7-.82-1.1-1.26-.56Z"/>
+        </svg>
+        <h1>Geri bildirimler</h1>
+      </a>
+      <a class="icon-btn" href="./" aria-label="Ana sayfa" title="Geri">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </header>
+
+    <div class="toolbar">
+      <p class="list-cap" id="listCap">Yükleniyor…</p>
+      <button type="button" class="btn btn-ghost" id="readAllBtn">Tümünü okundu</button>
+    </div>
+    <ul class="list" id="msgList"></ul>
+    <p class="empty is-hidden" id="emptyState">Henüz geri bildirim yok.</p>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    if (!SarjApi.requireAuth("giris")) throw new Error("auth");
+
+    const els = {
+      list: document.getElementById("msgList"),
+      empty: document.getElementById("emptyState"),
+      listCap: document.getElementById("listCap"),
+      readAllBtn: document.getElementById("readAllBtn"),
+    };
+
+    function formatWhen(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "—";
+      return d.toLocaleString("tr-TR", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function ensureAdmin() {
+      const data = await SarjApi.api("/me");
+      if (!data.user || !data.user.isAdmin) {
+        SarjUi.toast("Bu sayfa yalnızca yönetici için.", "warn");
+        location.replace("./");
+        return false;
+      }
+      return true;
+    }
+
+    async function loadMessages() {
+      const data = await SarjApi.api("/admin/messages");
+      const list = data.messages || [];
+      const unread = list.filter((m) => m.unread).length;
+      els.listCap.textContent = unread
+        ? `${list.length} mesaj · ${unread} okunmamış`
+        : `${list.length} mesaj`;
+      els.readAllBtn.disabled = unread === 0;
+      els.empty.classList.toggle("is-hidden", list.length > 0);
+      els.list.innerHTML = list.map((m) => `
+        <li class="msg ${m.unread ? "is-unread" : ""}" data-id="${escapeHtml(m.id)}">
+          <div class="msg__top">
+            <span class="msg__name">${escapeHtml(m.name)}${m.unread ? " · yeni" : ""}</span>
+            <span class="msg__time">${escapeHtml(formatWhen(m.createdAt))}</span>
+          </div>
+          <div class="msg__email"><a href="mailto:${escapeHtml(m.email)}">${escapeHtml(m.email)}</a></div>
+          <div class="msg__body">${escapeHtml(m.message)}</div>
+          <div class="msg__actions">
+            ${m.unread ? '<button type="button" class="btn btn-ghost" data-act="read">Okundu</button>' : ""}
+            <button type="button" class="btn btn-danger" data-act="del">Sil</button>
+          </div>
+        </li>
+      `).join("");
+    }
+
+    els.list.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const item = btn.closest(".msg");
+      if (!item) return;
+      const id = item.getAttribute("data-id");
+      const act = btn.getAttribute("data-act");
+      try {
+        if (act === "read") {
+          await SarjApi.api(`/admin/messages/${id}/read`, { method: "POST", body: "{}" });
+          await loadMessages();
+        } else if (act === "del") {
+          const ok = await SarjUi.confirm("Bu mesaj silinsin mi?", {
+            title: "Sil",
+            tone: "danger",
+            confirmText: "Sil",
+            cancelText: "Vazgeç",
+          });
+          if (!ok) return;
+          await SarjApi.api(`/admin/messages/${id}`, { method: "DELETE" });
+          await loadMessages();
+          SarjUi.toast("Silindi.", "ok");
+        }
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+          location.href = "./";
+          return;
+        }
+        SarjUi.toast(err.message || "İşlem başarısız.", "danger");
+      }
+    });
+
+    els.readAllBtn.addEventListener("click", async () => {
+      try {
+        await SarjApi.api("/admin/messages/read-all", { method: "POST", body: "{}" });
+        await loadMessages();
+        SarjUi.toast("Tümü okundu.", "ok");
+      } catch (err) {
+        SarjUi.toast(err.message || "İşlem başarısız.", "danger");
+      }
+    });
+
+    ensureAdmin()
+      .then((ok) => (ok ? loadMessages() : null))
+      .catch((err) => {
+        if (err.status === 401) return;
+        SarjUi.toast(err.message || "Yüklenemedi.", "danger");
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Sürüm notları
+
+`version.php` ile aynı numarayı kullan.
+
+## 1.0.0 — 2026-12-06
+
+İlk canlı sürüm ([sarj.haksoft.tr](https://sarj.haksoft.tr)).
+
+- Ev şarj hesabı (SoC, amper, süre, kWh, tutar)
+- Çoklu araç ve şarj geçmişi
+- Gmail / e-posta-cep girişi
+- Misafir kullanım (kayıt tutulmaz)
+- Mesken gece tarifesi (online + yedek)
+- İletişim formu; ilk kullanıcı admin geri bildirimleri görür
+- Ana sayfada okunmamış bildirim sayısı
+- Bot koruması, HTTPS yönlendirme
+- Footer’da sürüm bilgisi

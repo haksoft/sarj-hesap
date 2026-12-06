@@ -112,14 +112,37 @@
       .site-footer__copy {
         color: #6f829a;
         font-size: 0.85rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 0.75rem;
+        align-items: baseline;
       }
       .site-footer__copy a {
         color: #2ec4b6;
         text-decoration: none;
         font-weight: 700;
       }
+      .site-footer__ver {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+      }
     `;
     document.head.appendChild(style);
+  }
+
+  async function loadVersion() {
+    try {
+      const data = await SarjApi.api("/health");
+      if (data && data.version) {
+        return {
+          version: String(data.version),
+          released: data.released ? String(data.released) : "",
+        };
+      }
+    } catch {
+      /* ignore */
+    }
+    return { version: "1.0.0", released: "" };
   }
 
   async function fetchChallenge(action) {
@@ -176,9 +199,19 @@
           <p class="site-footer__msg" id="contactMsg" role="status"></p>
         </div>
       </form>
-      <p class="site-footer__copy">© ${year} <a href="https://haksoft.tr" target="_blank" rel="noopener noreferrer">Haksoft</a></p>
+      <p class="site-footer__copy">
+        <span>© ${year} <a href="https://haksoft.tr" target="_blank" rel="noopener noreferrer">Haksoft</a></span>
+        <span class="site-footer__ver" id="appVersion">v…</span>
+      </p>
     `;
     host.appendChild(footer);
+
+    loadVersion().then((ver) => {
+      const el = footer.querySelector("#appVersion");
+      if (!el) return;
+      el.textContent = ver.released ? `v${ver.version} · ${ver.released}` : `v${ver.version}`;
+      el.title = `Sürüm ${ver.version}`;
+    });
 
     const toggle = footer.querySelector("#contactToggle");
     const form = footer.querySelector("#contactForm");

@@ -28,7 +28,14 @@ try {
 function route(PDO $pdo, array $config, string $method, string $path): void
 {
     if ($method === 'GET' && $path === '/health') {
-        Http::json(['ok' => true]);
+        $verFile = dirname(__DIR__) . '/version.php';
+        $ver = is_file($verFile) ? require $verFile : [];
+        Http::json([
+            'ok' => true,
+            'version' => (string) ($ver['version'] ?? '0.0.0'),
+            'released' => (string) ($ver['released'] ?? ''),
+            'name' => (string) ($ver['name'] ?? 'Şarj Hesap'),
+        ]);
     }
 
     if ($method === 'GET' && $path === '/auth/google') {
@@ -59,50 +66,70 @@ function route(PDO $pdo, array $config, string $method, string $path): void
 
     if ($method === 'GET' && $path === '/me') {
         $user = Auth::requireUser($pdo, $config);
-        Http::json(['user' => Auth::publicUser($user)]);
+        Http::json(['user' => Auth::publicUser($user, $pdo)]);
+    }
+
+    if ($method === 'GET' && $path === '/admin/messages') {
+        handleAdminMessagesList($pdo, $config);
+    }
+
+    if ($method === 'GET' && $path === '/admin/messages/unread-count') {
+        handleAdminUnreadCount($pdo, $config);
+    }
+
+    if ($method === 'POST' && $path === '/admin/messages/read-all') {
+        handleAdminMessagesReadAll($pdo, $config);
+    }
+
+    if (preg_match('#^/admin/messages/([a-f0-9]+)/read$#', $path, $m) && $method === 'POST') {
+        handleAdminMessageRead($pdo, $config, $m[1]);
+    }
+
+    if (preg_match('#^/admin/messages/([a-f0-9]+)$#', $path, $m) && $method === 'DELETE') {
+        handleAdminMessageDelete($pdo, $config, $m[1]);
     }
 
     if ($method === 'GET' && $path === '/tariff') {
-        $user = Auth::requireUser($pdo, $config);
+        $user = Auth::optionalUser($pdo, $config);
         $force = isset($_GET['refresh']) && (string) $_GET['refresh'] !== '0';
         $tariff = Tariff::getNightRate($pdo, $force);
 
-        // Online başarılıysa kullanıcı birim fiyatını otomatik güncelle
-        if (!empty($tariff['online'])) {
-            $stmt = $pdo->prepare(
-                'UPDATE users
-                 SET price_per_kwh = :price,
-                     price_updated_at = :updated_at,
-                     price_source = :source
-                 WHERE id = :id'
-            );
-            $stmt->execute([
-                ':price' => $tariff['pricePerKwh'],
-                ':updated_at' => $tariff['updatedAt'],
-                ':source' => 'online',
-                ':id' => $user['id'],
-            ]);
-        } elseif (empty($user['price_updated_at'])) {
-            // İlk kez: önbellekteki / yerleşik son fiyatı yaz
-            $stmt = $pdo->prepare(
-                'UPDATE users
-                 SET price_per_kwh = :price,
-                     price_updated_at = :updated_at,
-                     price_source = :source
-                 WHERE id = :id'
-            );
-            $stmt->execute([
-                ':price' => $tariff['pricePerKwh'],
-                ':updated_at' => $tariff['updatedAt'],
-                ':source' => 'cache',
-                ':id' => $user['id'],
-            ]);
+        if ($user) {
+            if (!empty($tariff['online'])) {
+                $stmt = $pdo->prepare(
+                    'UPDATE users
+                     SET price_per_kwh = :price,
+                         price_updated_at = :updated_at,
+                         price_source = :source
+                     WHERE id = :id'
+                );
+                $stmt->execute([
+                    ':price' => $tariff['pricePerKwh'],
+                    ':updated_at' => $tariff['updatedAt'],
+                    ':source' => 'online',
+                    ':id' => $user['id'],
+                ]);
+            } elseif (empty($user['price_updated_at'])) {
+                $stmt = $pdo->prepare(
+                    'UPDATE users
+                     SET price_per_kwh = :price,
+                         price_updated_at = :updated_at,
+                         price_source = :source
+                     WHERE id = :id'
+                );
+                $stmt->execute([
+                    ':price' => $tariff['pricePerKwh'],
+                    ':updated_at' => $tariff['updatedAt'],
+                    ':source' => 'cache',
+                    ':id' => $user['id'],
+                ]);
+            }
+            $user = Auth::findById($pdo, $user['id']) ?? $user;
         }
 
-        $fresh = Auth::findById($pdo, $user['id']) ?? $user;
         Http::json([
             'tariff' => $tariff,
-            'user' => Auth::publicUser($fresh),
+            'user' => $user ? Auth::publicUser($user, $pdo) : null,
         ]);
     }
 
@@ -131,7 +158,7 @@ function route(PDO $pdo, array $config, string $method, string $path): void
         $fresh['price_per_kwh'] = $pricePerKwh;
         $fresh['price_updated_at'] = $updatedAt;
         $fresh['price_source'] = 'manual';
-        Http::json(['user' => Auth::publicUser($fresh)]);
+        Http::json(['user' => Auth::publicUser($fresh, $pdo)]);
     }
 
     if ($method === 'GET' && $path === '/vehicles') {
@@ -380,7 +407,7 @@ function handleRegister(PDO $pdo, array $config): void
     $user = Auth::findById($pdo, $id);
     Http::json([
         'token' => Auth::sign($user, $config),
-        'user' => Auth::publicUser($user),
+        'user' => Auth::publicUser($user, $pdo),
     ], 201);
 }
 
@@ -406,8 +433,91 @@ function handleLogin(PDO $pdo, array $config): void
 
     Http::json([
         'token' => Auth::sign($user, $config),
-        'user' => Auth::publicUser($user),
+        'user' => Auth::publicUser($user, $pdo),
     ]);
+}
+
+/** @param array<string, mixed> $config */
+function handleAdminMessagesList(PDO $pdo, array $config): void
+{
+    Auth::requireAdmin($pdo, $config);
+    BotGuard::ensureSchema($pdo);
+    $stmt = $pdo->query(
+        'SELECT id, name, email, message, ip, created_at, read_at
+         FROM contact_messages
+         ORDER BY created_at DESC
+         LIMIT 200'
+    );
+    $rows = $stmt ? $stmt->fetchAll() : [];
+    Http::json(['messages' => array_map('mapContactMessage', $rows)]);
+}
+
+/** @param array<string, mixed> $config */
+function handleAdminUnreadCount(PDO $pdo, array $config): void
+{
+    Auth::requireAdmin($pdo, $config);
+    BotGuard::ensureSchema($pdo);
+    $count = (int) $pdo->query(
+        "SELECT COUNT(*) FROM contact_messages WHERE read_at IS NULL OR read_at = ''"
+    )->fetchColumn();
+    Http::json(['unread' => $count]);
+}
+
+/** @param array<string, mixed> $config */
+function handleAdminMessagesReadAll(PDO $pdo, array $config): void
+{
+    Auth::requireAdmin($pdo, $config);
+    BotGuard::ensureSchema($pdo);
+    $now = gmdate('c');
+    $pdo->prepare(
+        "UPDATE contact_messages SET read_at = :r WHERE read_at IS NULL OR read_at = ''"
+    )->execute([':r' => $now]);
+    Http::json(['ok' => true, 'readAt' => $now]);
+}
+
+/** @param array<string, mixed> $config */
+function handleAdminMessageRead(PDO $pdo, array $config, string $id): void
+{
+    Auth::requireAdmin($pdo, $config);
+    BotGuard::ensureSchema($pdo);
+    $now = gmdate('c');
+    $stmt = $pdo->prepare(
+        'UPDATE contact_messages SET read_at = :r WHERE id = :id'
+    );
+    $stmt->execute([':r' => $now, ':id' => $id]);
+    if ($stmt->rowCount() < 1) {
+        Http::json(['error' => 'Mesaj bulunamadı.'], 404);
+    }
+    Http::json(['ok' => true, 'readAt' => $now]);
+}
+
+/** @param array<string, mixed> $config */
+function handleAdminMessageDelete(PDO $pdo, array $config, string $id): void
+{
+    Auth::requireAdmin($pdo, $config);
+    BotGuard::ensureSchema($pdo);
+    $stmt = $pdo->prepare('DELETE FROM contact_messages WHERE id = :id');
+    $stmt->execute([':id' => $id]);
+    if ($stmt->rowCount() < 1) {
+        Http::json(['error' => 'Mesaj bulunamadı.'], 404);
+    }
+    Http::json(['ok' => true]);
+}
+
+/** @param array<string, mixed> $row */
+function mapContactMessage(array $row): array
+{
+    $readAt = $row['read_at'] ?? null;
+    return [
+        'id' => $row['id'],
+        'name' => $row['name'],
+        'email' => $row['email'],
+        'message' => $row['message'],
+        'ip' => $row['ip'] ?? null,
+        'createdAt' => $row['created_at'],
+        'readAt' => $readAt !== '' ? $readAt : null,
+        'unread' => empty($readAt),
+    ];
 }
 
 function handleVehicleUpdate(PDO $pdo, array $user, string $vehicleId): void

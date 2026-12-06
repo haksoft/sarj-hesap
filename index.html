@@ -91,6 +91,7 @@
       flex-shrink: 0;
     }
     .icon-btn {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -106,6 +107,23 @@
       text-decoration: none;
     }
     .icon-btn svg { width: 1.2rem; height: 1.2rem; display: block; }
+    .icon-btn__badge {
+      position: absolute;
+      top: -0.28rem;
+      right: -0.28rem;
+      min-width: 1.15rem;
+      height: 1.15rem;
+      padding: 0 0.28rem;
+      border-radius: 999px;
+      background: #ff6b6b;
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1.15rem;
+      text-align: center;
+      pointer-events: none;
+    }
+    .icon-btn__badge.is-hidden { display: none; }
     .result {
       padding: 0.55rem 0.7rem;
       border: 1px solid rgba(46, 196, 182, 0.28);
@@ -424,14 +442,27 @@
             <path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 3 4.5 3 4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <a class="icon-btn" href="gecmis" aria-label="Şarj geçmişi" title="Geçmiş">
+        <a class="icon-btn" id="historyBtn" href="gecmis" aria-label="Şarj geçmişi" title="Geçmiş">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 8v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M3.5 12a8.5 8.5 0 1 0 2.2-5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <path d="M3.5 4.5v4h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </a>
-        <button type="button" class="icon-btn" id="logoutBtn" aria-label="Çıkış" title="Çıkış">
+        <a class="icon-btn is-hidden" id="inboxBtn" href="bildirimler" aria-label="Geri bildirimler" title="Geri bildirimler">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 6h16v12H4V6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="icon-btn__badge is-hidden" id="inboxBadge" aria-hidden="true"></span>
+        </a>
+        <a class="icon-btn is-hidden" id="loginBtn" href="giris" aria-label="Giriş" title="Giriş">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M14 7V6a2 2 0 0 0-2-2H5v16h7a2 2 0 0 0 2-2v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M21 12H10M14 8l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <button type="button" class="icon-btn is-hidden" id="logoutBtn" aria-label="Çıkış" title="Çıkış">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M10 7V6a2 2 0 0 1 2-2h7v16h-7a2 2 0 0 1-2-2v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <path d="M3 12h11M10 8l-4 4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -465,7 +496,7 @@
 
     <section class="panel" id="setupPanel">
       <div class="empty-setup" id="emptySetup">
-        <p>Hesabına en az bir araç ekle. Sonra seçerek şarj kaydı tutabilirsin.</p>
+        <p id="emptySetupText">Hesabına en az bir araç ekle. Sonra seçerek şarj kaydı tutabilirsin.</p>
         <button type="button" class="btn btn-primary" id="startSetupBtn">Araç ekle</button>
       </div>
 
@@ -554,8 +585,6 @@
   <script src="js/ui.js"></script>
   <script src="js/site.js"></script>
   <script>
-    if (!SarjApi.requireAuth("giris")) throw new Error("auth");
-
     const V_SINGLE = 230;
     const V_THREE = 400;
     const SQRT3 = Math.sqrt(3);
@@ -564,9 +593,13 @@
     const MIN_AMP = 8;
     const MAX_AMP = 32;
     const DEFAULT_PRICE = 3.5;
+    const GUEST_VEHICLE_KEY = "sarj_guest_vehicle";
+    const GUEST_PRICE_KEY = "sarj_guest_price";
+    const loggedIn = SarjApi.isLoggedIn();
 
     const els = {
       emptySetup: document.getElementById("emptySetup"),
+      emptySetupText: document.getElementById("emptySetupText"),
       startSetupBtn: document.getElementById("startSetupBtn"),
       vehiclePicker: document.getElementById("vehiclePicker"),
       vehicleSelect: document.getElementById("vehicleSelect"),
@@ -595,14 +628,21 @@
       powerValue: document.getElementById("powerValue"),
       timeValue: document.getElementById("timeValue"),
       costValue: document.getElementById("costValue"),
+      vehicleTotals: document.getElementById("vehicleTotals"),
       totalEnergyValue: document.getElementById("totalEnergyValue"),
       totalCostValue: document.getElementById("totalCostValue"),
       hintBox: document.getElementById("hintBox"),
       chargeBtn: document.getElementById("chargeBtn"),
       odometerKm: document.getElementById("odometerKm"),
       priceBtn: document.getElementById("priceBtn"),
+      historyBtn: document.getElementById("historyBtn"),
+      inboxBtn: document.getElementById("inboxBtn"),
+      inboxBadge: document.getElementById("inboxBadge"),
+      loginBtn: document.getElementById("loginBtn"),
       logoutBtn: document.getElementById("logoutBtn"),
     };
+
+    let isAdmin = false;
 
     let vehicles = [];
     let vehicle = null;
@@ -613,6 +653,119 @@
     let unitPrice = DEFAULT_PRICE;
     let priceUpdatedAt = null;
     let priceSource = null;
+
+    function defaultGuestVehicle() {
+      return { id: "guest", name: "Araç", batteryKwh: 50, phase: 1 };
+    }
+
+    function loadGuestVehicle() {
+      try {
+        const raw = localStorage.getItem(GUEST_VEHICLE_KEY);
+        if (!raw) return defaultGuestVehicle();
+        const v = JSON.parse(raw);
+        const batteryKwh = Number(v && v.batteryKwh);
+        if (!Number.isFinite(batteryKwh) || batteryKwh <= 0) return defaultGuestVehicle();
+        return {
+          id: "guest",
+          name: String((v && v.name) || "Araç").trim().slice(0, 40) || "Araç",
+          batteryKwh,
+          phase: Number(v.phase) === 3 ? 3 : 1,
+        };
+      } catch {
+        return defaultGuestVehicle();
+      }
+    }
+
+    function saveGuestVehicle(row) {
+      try {
+        localStorage.setItem(
+          GUEST_VEHICLE_KEY,
+          JSON.stringify({
+            name: row.name,
+            batteryKwh: row.batteryKwh,
+            phase: row.phase === 3 ? 3 : 1,
+          })
+        );
+      } catch {
+        /* ignore */
+      }
+    }
+
+    function loadGuestPrice() {
+      try {
+        const raw = localStorage.getItem(GUEST_PRICE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        const price = Number(data && data.pricePerKwh);
+        if (!(price > 0)) return null;
+        return data;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveGuestPrice(price, updatedAt, source) {
+      try {
+        localStorage.setItem(
+          GUEST_PRICE_KEY,
+          JSON.stringify({
+            pricePerKwh: price,
+            priceUpdatedAt: updatedAt || new Date().toISOString(),
+            priceSource: source || "manual",
+          })
+        );
+      } catch {
+        /* ignore */
+      }
+    }
+
+    function updateAuthChrome() {
+      els.loginBtn.classList.toggle("is-hidden", loggedIn);
+      els.logoutBtn.classList.toggle("is-hidden", !loggedIn);
+      els.inboxBtn.classList.toggle("is-hidden", !isAdmin);
+      els.addVehicleBtn.classList.toggle("is-hidden", !loggedIn);
+      const kmField = els.odometerKm.closest(".inline-field");
+      if (kmField) kmField.classList.toggle("is-hidden", !loggedIn);
+      els.chargeBtn.textContent = loggedIn ? "Şarj et" : "Kayıt için giriş yap";
+      if (!loggedIn) {
+        els.vehicleTotals.innerHTML =
+          "<span>Misafir modu</span><span class=\"tot-cost\">kayıt tutulmaz</span>";
+      }
+    }
+
+    function setInboxBadge(count) {
+      const n = Number(count) || 0;
+      if (n <= 0) {
+        els.inboxBadge.textContent = "";
+        els.inboxBadge.classList.add("is-hidden");
+        els.inboxBtn.setAttribute("aria-label", "Geri bildirimler");
+        return;
+      }
+      els.inboxBadge.textContent = n > 99 ? "99+" : String(n);
+      els.inboxBadge.classList.remove("is-hidden");
+      els.inboxBtn.setAttribute("aria-label", `Geri bildirimler, ${n} okunmamış`);
+    }
+
+    async function refreshAdminInbox() {
+      if (!loggedIn) {
+        isAdmin = false;
+        updateAuthChrome();
+        return;
+      }
+      try {
+        const me = await SarjApi.api("/me");
+        isAdmin = !!(me.user && me.user.isAdmin);
+        updateAuthChrome();
+        if (!isAdmin) {
+          setInboxBadge(0);
+          return;
+        }
+        const data = await SarjApi.api("/admin/messages/unread-count");
+        setInboxBadge(data.unread || 0);
+      } catch {
+        /* sessiz */
+      }
+    }
 
     function currentPrice() {
       return Number.isFinite(unitPrice) && unitPrice > 0 ? unitPrice : DEFAULT_PRICE;
@@ -682,6 +835,10 @@
       phase = next;
       els.phase1.setAttribute("aria-pressed", next === 1 ? "true" : "false");
       els.phase3.setAttribute("aria-pressed", next === 3 ? "true" : "false");
+      if (!loggedIn && vehicle) {
+        vehicle.phase = next === 3 ? 3 : 1;
+        saveGuestVehicle(vehicle);
+      }
       if (syncAmp) syncAmpFromDuration();
     }
 
@@ -800,6 +957,7 @@
     }
 
     async function loadVehicleTotals() {
+      if (!loggedIn) return;
       if (!vehicle) {
         renderTotals(0, 0);
         return;
@@ -822,12 +980,12 @@
     function selectVehicle(id) {
       vehicle = vehicles.find((v) => v.id === id) || vehicles[0] || null;
       if (!vehicle) {
-        SarjApi.setSelectedVehicleId(null);
+        if (loggedIn) SarjApi.setSelectedVehicleId(null);
         renderTotals(0, 0);
         renderShell();
         return;
       }
-      SarjApi.setSelectedVehicleId(vehicle.id);
+      if (loggedIn) SarjApi.setSelectedVehicleId(vehicle.id);
       els.vehicleSelect.value = vehicle.id;
       els.ampSlider.value = "16";
       els.durationSlider.value = "480";
@@ -847,9 +1005,13 @@
     }
 
     function showSetup({ create = false } = {}) {
+      if (!loggedIn && create) {
+        location.href = "giris";
+        return;
+      }
       editingId = create ? null : (vehicle && vehicle.id);
       els.setupForm.classList.add("is-open");
-      els.deleteVehicleBtn.classList.toggle("is-hidden", !editingId);
+      els.deleteVehicleBtn.classList.toggle("is-hidden", !loggedIn || !editingId);
       els.cancelSetupBtn.style.visibility = vehicles.length ? "visible" : "hidden";
 
       if (editingId && vehicle) {
@@ -872,15 +1034,36 @@
     async function loadSettings() {
       try {
         const data = await SarjApi.api("/tariff?refresh=1");
-        applyUserPrice(data.user);
-        if (data.tariff?.pricePerKwh > 0 && data.tariff.online) {
+        if (data.user) applyUserPrice(data.user);
+        if (data.tariff?.pricePerKwh > 0 && (data.tariff.online || !loggedIn)) {
           unitPrice = Number(data.tariff.pricePerKwh);
           priceUpdatedAt = data.tariff.updatedAt || priceUpdatedAt;
-          priceSource = "online";
+          priceSource = data.tariff.online ? "online" : (data.tariff.source || "cache");
+          if (!loggedIn) saveGuestPrice(unitPrice, priceUpdatedAt, priceSource);
+        } else if (!loggedIn) {
+          const guest = loadGuestPrice();
+          if (guest) {
+            unitPrice = Number(guest.pricePerKwh);
+            priceUpdatedAt = guest.priceUpdatedAt || null;
+            priceSource = guest.priceSource || null;
+          }
         }
       } catch {
-        const data = await SarjApi.api("/me");
-        applyUserPrice(data.user);
+        if (loggedIn) {
+          try {
+            const data = await SarjApi.api("/me");
+            applyUserPrice(data.user);
+          } catch {
+            /* ignore */
+          }
+        } else {
+          const guest = loadGuestPrice();
+          if (guest) {
+            unitPrice = Number(guest.pricePerKwh);
+            priceUpdatedAt = guest.priceUpdatedAt || null;
+            priceSource = guest.priceSource || null;
+          }
+        }
       }
       syncAmpFromDuration();
     }
@@ -894,13 +1077,14 @@
 
       try {
         const data = await SarjApi.api("/tariff?refresh=1");
-        applyUserPrice(data.user);
+        if (data.user) applyUserPrice(data.user);
         if (data.tariff) {
           const t = data.tariff;
           if (t.online && t.pricePerKwh > 0) {
             unitPrice = Number(t.pricePerKwh);
             priceUpdatedAt = t.updatedAt || priceUpdatedAt;
             priceSource = "online";
+            if (!loggedIn) saveGuestPrice(unitPrice, priceUpdatedAt, priceSource);
           }
           hint =
             (t.label || "Mesken üç zamanlı · Gece") + "\n" +
@@ -933,6 +1117,18 @@
         SarjUi.toast("Geçerli birim fiyat gir.", "warn");
         return;
       }
+      if (!loggedIn) {
+        unitPrice = price;
+        priceUpdatedAt = new Date().toISOString();
+        priceSource = "manual";
+        saveGuestPrice(unitPrice, priceUpdatedAt, priceSource);
+        syncAmpFromDuration();
+        SarjUi.toast(
+          `Birim fiyat: ${formatNum(unitPrice, 2)} ₺/kWh · ${formatPriceUpdatedAt(priceUpdatedAt)}`,
+          "ok"
+        );
+        return;
+      }
       try {
         const data = await SarjApi.api("/settings", {
           method: "PUT",
@@ -952,6 +1148,12 @@
     }
 
     async function loadVehicles() {
+      if (!loggedIn) {
+        vehicles = [loadGuestVehicle()];
+        fillVehicleSelect();
+        selectVehicle("guest");
+        return;
+      }
       const data = await SarjApi.api("/vehicles");
       vehicles = data.vehicles || [];
       fillVehicleSelect();
@@ -973,6 +1175,10 @@
 
     async function recordCharge() {
       if (!vehicle) return;
+      if (!loggedIn) {
+        location.href = "giris";
+        return;
+      }
       const { current, target, delta } = getSoc();
       if (delta <= 0) return;
 
@@ -1066,13 +1272,18 @@
     els.priceBtn.addEventListener("click", () => {
       editUnitPrice().catch(() => {});
     });
+    els.historyBtn.addEventListener("click", (e) => {
+      if (loggedIn) return;
+      e.preventDefault();
+      location.href = "giris";
+    });
     els.logoutBtn.addEventListener("click", () => {
       SarjApi.logout();
-      location.href = "giris";
+      location.href = "./";
     });
 
     els.deleteVehicleBtn.addEventListener("click", async () => {
-      if (!editingId) return;
+      if (!loggedIn || !editingId) return;
       const ok = await SarjUi.confirm(
         "Bu araç ve ona ait şarj kayıtları silinecek.",
         { title: "Araç silinsin mi?", tone: "danger", confirmText: "Sil", cancelText: "Vazgeç" }
@@ -1091,7 +1302,7 @@
 
     els.setupForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const batteryKwh = Number(els.batteryKwh.value);
+      const batteryKwh = Number(String(els.batteryKwh.value).replace(",", "."));
       if (!Number.isFinite(batteryKwh) || batteryKwh <= 0) {
         els.batteryKwh.focus();
         return;
@@ -1105,6 +1316,21 @@
 
       els.saveVehicleBtn.disabled = true;
       try {
+        if (!loggedIn) {
+          const guest = {
+            id: "guest",
+            name: payload.name,
+            batteryKwh: payload.batteryKwh,
+            phase: payload.phase,
+          };
+          saveGuestVehicle(guest);
+          vehicles = [guest];
+          fillVehicleSelect();
+          hideSetup();
+          selectVehicle("guest");
+          SarjUi.toast("Araç ayarı kaydedildi (yalnızca bu cihazda).", "ok");
+          return;
+        }
         if (editingId) {
           const data = await SarjApi.api(`/vehicles/${editingId}`, {
             method: "PUT",
@@ -1128,9 +1354,10 @@
       }
     });
 
-    Promise.all([loadSettings(), loadVehicles()]).catch((err) => {
-      if (err.status === 401) location.href = "giris";
-      else SarjUi.toast(err.message || "Araçlar yüklenemedi.", "danger");
+    updateAuthChrome();
+    Promise.all([loadSettings(), loadVehicles(), refreshAdminInbox()]).catch((err) => {
+      if (loggedIn && err.status === 401) location.href = "giris";
+      else if (loggedIn) SarjUi.toast(err.message || "Araçlar yüklenemedi.", "danger");
     });
   </script>
 </body>

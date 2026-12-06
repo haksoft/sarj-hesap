@@ -78,6 +78,10 @@
     return data;
   }
 
+  function isLoggedIn() {
+    return !!getToken();
+  }
+
   function requireAuth(redirectTo) {
     if (!getToken()) {
       location.href = redirectTo || "giris";
@@ -94,6 +98,7 @@
     TOKEN_KEY,
     getToken,
     setToken,
+    isLoggedIn,
     getSelectedVehicleId,
     setSelectedVehicleId,
     logout,
