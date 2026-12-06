@@ -1,0 +1,46 @@
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Hassas dizinler doğrudan web'den okunmasın
+  RewriteRule ^lib/ - [F,L]
+  RewriteRule ^data/ - [F,L]
+
+  # Authorization başlığını PHP'ye ilet
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+  # /api/... → api/index.php
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^api/(.*)$ api/index.php?r=$1 [QSA,L]
+
+  # Adres çubuğundan .html kaldır (301)
+  RewriteCond %{THE_REQUEST} \s/+([^?\s]*?)index\.html[\s?] [NC]
+  RewriteRule ^(.*)index\.html$ $1 [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+([^?\s]*?)\.html[\s?] [NC]
+  RewriteRule ^(.*)\.html$ $1 [R=301,L]
+
+  # /giris → giris.html (uzantısız sayfalar)
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+)$ $1.html [L]
+</IfModule>
+
+<FilesMatch "\.(sqlite|sqlite3|db)$">
+  Require all denied
+</FilesMatch>
+
+<FilesMatch "^(config\.php|config\.secrets\.php)$">
+  Require all denied
+</FilesMatch>

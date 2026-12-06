@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1628" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Şarj Hesap" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" href="apple-touch-icon.png" />
+  <title>Şarj Geçmişi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #07101c;
+      --ink: #e8eef7;
+      --muted: #8fa3bc;
+      --line: rgba(232, 238, 247, 0.12);
+      --accent: #2ec4b6;
+      --pad: 1.25rem;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --font: "Manrope", sans-serif;
+      --display: "Sora", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg-deep);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 18px;
+    }
+    body {
+      background:
+        radial-gradient(100% 70% at 0% 0%, rgba(46, 196, 182, 0.18), transparent 50%),
+        linear-gradient(180deg, #0d1b31 0%, var(--bg-deep) 60%);
+      background-attachment: fixed;
+    }
+    .app {
+      width: min(420px, 100%);
+      margin: 0 auto;
+      padding:
+        calc(1rem + env(safe-area-inset-top, 0px))
+        max(var(--pad), env(safe-area-inset-right, 0px))
+        calc(1.1rem + var(--safe-b))
+        max(var(--pad), env(safe-area-inset-left, 0px));
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+    .brand__mark {
+      width: 1.45rem;
+      height: 1.45rem;
+      flex-shrink: 0;
+      color: var(--accent);
+      display: block;
+    }
+    .brand h1 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.18rem;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.4rem;
+      height: 2.4rem;
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--accent);
+      cursor: pointer;
+      padding: 0;
+      text-decoration: none;
+    }
+    .icon-btn svg { width: 1.2rem; height: 1.2rem; display: block; }
+    .list-cap {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .result {
+      padding: 0.55rem 0.7rem;
+      border: 1px solid rgba(46, 196, 182, 0.28);
+      border-radius: 14px;
+      background: rgba(46, 196, 182, 0.08);
+      display: grid;
+      gap: 0.35rem;
+    }
+    .result__row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 0;
+      flex-wrap: nowrap;
+    }
+    .result__amp {
+      display: flex;
+      align-items: baseline;
+      gap: 0.35rem;
+      flex: 0 1 auto;
+      white-space: nowrap;
+    }
+    .result__label { color: var(--muted); font-size: 0.92rem; font-weight: 500; }
+    .result__value {
+      font-family: var(--display);
+      font-size: 1.55rem;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.15rem;
+    }
+    .result__value small {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-family: var(--font);
+      font-weight: 600;
+    }
+    .result__meta {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.2rem;
+      flex: 1 1 0;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-align: center;
+    }
+    .result__meta div {
+      min-width: 0;
+      padding: 0.22rem 0.15rem;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+    .result__meta span,
+    .result__meta strong {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .result__meta strong {
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-top: 0.05rem;
+    }
+    .result__meta .is-cost {
+      background: rgba(46, 196, 182, 0.14);
+    }
+    .result__meta .is-cost span { color: var(--accent); font-weight: 600; }
+    .result__meta .is-cost strong {
+      font-family: var(--display);
+      font-size: 1.22rem;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+      line-height: 1.05;
+    }
+    .result__totals {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.28rem 0.4rem;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.18);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .result__totals b {
+      color: var(--ink);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .result__totals .tot-cost { color: var(--accent); }
+    label {
+      display: grid;
+      gap: 0.3rem;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    select {
+      width: 100%;
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #102038;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color-scheme: dark;
+    }
+    select option,
+    select optgroup {
+      background: #102038;
+      color: #e8eef7;
+    }
+    .list { display: grid; gap: 0.55rem; list-style: none; }
+    .item {
+      border-top: 1px solid var(--line);
+      padding: 0.75rem 0 0.35rem;
+    }
+    .item__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .item__date { font-weight: 700; }
+    .item__right {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+    .item__cost {
+      color: var(--accent);
+      font-family: var(--display);
+      white-space: nowrap;
+    }
+    .item__del {
+      border: 1px solid var(--line);
+      background: rgba(255, 107, 107, 0.08);
+      color: #ff8e8e;
+      border-radius: 8px;
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .item__del svg { width: 1rem; height: 1rem; display: block; }
+    .item__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.7rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .item__meta b { color: var(--ink); font-weight: 600; }
+    .empty {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.4;
+      padding: 1rem 0;
+    }
+    .actions--bottom {
+      margin-top: auto;
+      padding-top: 0.5rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #04201c; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    .is-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <a class="brand" href="./">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M13.2 2.1 5.4 13.4c-.25.36 0 .86.44.86H11l-.9 7.4c-.08.7.82 1.1 1.26.56l7.8-11.3c.25-.36 0-.86-.44-.86H13.2l.9-7.4c.08-.7-.82-1.1-1.26-.56Z"/>
+        </svg>
+        <h1>Şarj Hesap</h1>
+      </a>
+      <div class="top-actions">
+        <a class="icon-btn" href="./" aria-label="Hesaba dön" title="Geri">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <section class="result" aria-live="polite">
+      <div class="result__row">
+        <div class="result__amp">
+          <span class="result__label">Süre</span>
+          <div class="result__value">
+            <span id="sumDays">0</span>
+            <small>gün</small>
+          </div>
+        </div>
+        <div class="result__meta">
+          <div><span>kWh</span><strong id="sumEnergy">0</strong></div>
+          <div><span>Ort/gün</span><strong id="sumAvgEnergy">0</strong></div>
+          <div><span>Kayıt</span><strong id="sumCount">0</strong></div>
+          <div class="is-cost"><span>≈₺</span><strong id="sumCost">0</strong></div>
+        </div>
+      </div>
+      <div class="result__totals" id="sumNote">
+        <span>Km bilgisi yok</span>
+        <span class="tot-cost">—</span>
+      </div>
+    </section>
+
+    <label>
+      Araç filtresi
+      <select id="vehicleFilter" autocomplete="off">
+        <option value="">Tüm araçlar</option>
+      </select>
+    </label>
+
+    <p class="list-cap" id="listCap">Son 10 şarj</p>
+    <ul class="list" id="historyList"></ul>
+    <p class="empty is-hidden" id="emptyState">Henüz şarj kaydı yok.</p>
+
+    <div class="actions actions--bottom">
+      <button type="button" class="btn btn-ghost" id="clearBtn">Geçmişi temizle</button>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    if (!SarjApi.requireAuth("giris")) throw new Error("auth");
+
+    const els = {
+      list: document.getElementById("historyList"),
+      empty: document.getElementById("emptyState"),
+      sumDays: document.getElementById("sumDays"),
+      sumEnergy: document.getElementById("sumEnergy"),
+      sumAvgEnergy: document.getElementById("sumAvgEnergy"),
+      sumCount: document.getElementById("sumCount"),
+      sumCost: document.getElementById("sumCost"),
+      sumNote: document.getElementById("sumNote"),
+      listCap: document.getElementById("listCap"),
+      clearBtn: document.getElementById("clearBtn"),
+      vehicleFilter: document.getElementById("vehicleFilter"),
+    };
+
+    const HISTORY_LIMIT = 10;
+
+    function formatNum(n, digits = 1) {
+      return Number(n).toLocaleString("tr-TR", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function formatMinutes(mins) {
+      const m = Math.round(Number(mins) || 0);
+      if (m < 60) return `${m} dk`;
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      if (rem === 0) return `${h} sa`;
+      return `${h} sa ${rem} dk`;
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "—";
+      return d.toLocaleString("tr-TR", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function dayKey(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return null;
+      return d.toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
+    }
+
+    function summarize(list) {
+      const totalCost = list.reduce((sum, row) => sum + (Number(row.cost) || 0), 0);
+      const totalEnergy = list.reduce((sum, row) => sum + (Number(row.energy) || 0), 0);
+
+      const keys = list.map((row) => dayKey(row.at)).filter(Boolean).sort();
+      let days = 0;
+      if (keys.length) {
+        const first = new Date(keys[0] + "T12:00:00");
+        const last = new Date(keys[keys.length - 1] + "T12:00:00");
+        days = Math.max(1, Math.round((last - first) / 86400000) + 1);
+      }
+      const avgEnergy = days > 0 ? totalEnergy / days : 0;
+
+      const kmValues = list
+        .map((row) => Number(row.km))
+        .filter((n) => Number.isFinite(n) && n >= 0);
+      let kmSpan = null;
+      let lastKm = null;
+      let avgKm = null;
+      let kwhPer100 = null;
+      if (kmValues.length) {
+        lastKm = Math.max(...kmValues);
+        if (kmValues.length >= 2) {
+          kmSpan = Math.max(...kmValues) - Math.min(...kmValues);
+          if (kmSpan > 0) {
+            avgKm = days > 0 ? kmSpan / days : null;
+            kwhPer100 = (totalEnergy / kmSpan) * 100;
+          }
+        }
+      }
+
+      els.sumDays.textContent = String(days || 0);
+      els.sumEnergy.textContent = formatNum(totalEnergy, totalEnergy >= 100 ? 0 : 1);
+      els.sumAvgEnergy.textContent = formatNum(avgEnergy, 1);
+      els.sumCount.textContent = String(list.length);
+      els.sumCost.textContent = formatNum(totalCost, totalCost >= 100 ? 0 : 1);
+
+      if (kmSpan != null && kmSpan > 0) {
+        const left = [
+          `Mesafe <b>${formatNum(kmSpan, 0)}</b> km`,
+          `son <b>${formatNum(lastKm, 0)}</b>`,
+        ];
+        if (avgKm != null) left.push(`ort. <b>${formatNum(avgKm, 0)}</b>/gün`);
+        const right = kwhPer100 != null
+          ? `≈<b>${formatNum(kwhPer100, 1)}</b> kWh/100km`
+          : "—";
+        els.sumNote.innerHTML = `<span>${left.join(" · ")}</span><span class="tot-cost">${right}</span>`;
+      } else if (lastKm != null) {
+        els.sumNote.innerHTML = `<span>Son km <b>${formatNum(lastKm, 0)}</b></span><span class="tot-cost">2 kayıt gerekir</span>`;
+      } else {
+        els.sumNote.innerHTML = `<span>Km bilgisi yok</span><span class="tot-cost">—</span>`;
+      }
+    }
+
+    function render(list) {
+      const visible = list.slice(0, HISTORY_LIMIT);
+      summarize(visible);
+      els.listCap.textContent = list.length > HISTORY_LIMIT
+        ? `Son ${HISTORY_LIMIT} şarj · toplam ${list.length}`
+        : `Son ${Math.min(list.length, HISTORY_LIMIT)} şarj`;
+      els.empty.classList.toggle("is-hidden", visible.length > 0);
+      els.clearBtn.style.display = list.length ? "block" : "none";
+      els.list.innerHTML = "";
+
+      for (const row of visible) {
+        const li = document.createElement("li");
+        li.className = "item";
+        const kmHtml = row.km != null && Number.isFinite(Number(row.km))
+          ? `<span><b>${formatNum(row.km, 0)}</b> km</span>`
+          : "";
+        const priceHtml = row.pricePerKwh != null && Number.isFinite(Number(row.pricePerKwh))
+          ? `<span><b>${formatNum(row.pricePerKwh, 2)}</b> ₺/kWh</span>`
+          : "";
+        li.innerHTML = `
+          <div class="item__head">
+            <span class="item__date">${formatDate(row.at)}</span>
+            <div class="item__right">
+              <span class="item__cost">≈${formatNum(row.cost, 1)} ₺</span>
+              <button type="button" class="item__del" data-id="${row.id}" aria-label="Kaydı sil" title="Sil">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 7h14M10 11v6M14 11v6M9 7l1-2h4l1 2M8 7l1 12h6l1-12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="item__meta">
+            <span><b>${row.vehicleName || "Araç"}</b></span>
+            <span><b>${row.from}%</b> → <b>${row.to}%</b></span>
+            <span><b>${row.amps} A</b> · ${row.phase === 3 ? "trifaze" : "monofaze"}</span>
+            <span>${formatMinutes(row.minutes)}</span>
+            <span>${formatNum(row.energy, 1)} kWh</span>
+            ${priceHtml}
+            ${kmHtml}
+          </div>
+        `;
+        els.list.appendChild(li);
+      }
+    }
+
+    async function loadVehicles() {
+      const data = await SarjApi.api("/vehicles");
+      const vehicles = data.vehicles || [];
+      els.vehicleFilter.innerHTML = `<option value="">Tüm araçlar</option>`;
+      for (const v of vehicles) {
+        const opt = document.createElement("option");
+        opt.value = v.id;
+        opt.textContent = v.name;
+        els.vehicleFilter.appendChild(opt);
+      }
+    }
+
+    async function loadCharges() {
+      const vehicleId = els.vehicleFilter.value;
+      const query = vehicleId ? `?vehicleId=${encodeURIComponent(vehicleId)}` : "";
+      const data = await SarjApi.api(`/charges${query}`);
+      render(data.charges || []);
+    }
+
+    els.vehicleFilter.addEventListener("change", () => {
+      loadCharges().catch((err) => {
+        if (err.status === 401) location.href = "giris";
+      });
+    });
+
+    els.list.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".item__del");
+      if (!btn) return;
+      const id = btn.getAttribute("data-id");
+      if (!id) return;
+      const ok = await SarjUi.confirm(
+        "Bu şarj kaydı silinecek.",
+        { title: "Kayıt silinsin mi?", tone: "danger", confirmText: "Sil", cancelText: "Vazgeç" }
+      );
+      if (!ok) return;
+      try {
+        await SarjApi.api(`/charges/${id}`, { method: "DELETE" });
+        await loadCharges();
+        SarjUi.toast("Kayıt silindi.", "ok");
+      } catch (err) {
+        if (err.status === 401) return;
+        SarjUi.toast(err.message || "Silinemedi.", "danger");
+      }
+    });
+
+    els.clearBtn.addEventListener("click", async () => {
+      const ok = await SarjUi.confirm(
+        "Tüm şarj geçmişin silinecek. Bu işlem geri alınamaz.",
+        { title: "Geçmiş temizlensin mi?", tone: "danger", confirmText: "Temizle", cancelText: "Vazgeç" }
+      );
+      if (!ok) return;
+      try {
+        await SarjApi.api("/charges", { method: "DELETE" });
+        await loadCharges();
+        SarjUi.toast("Geçmiş temizlendi.", "ok");
+      } catch (err) {
+        if (err.status === 401) return;
+        SarjUi.toast(err.message || "Silinemedi.", "danger");
+      }
+    });
+
+    Promise.all([loadVehicles(), loadCharges()]).catch((err) => {
+      if (err.status === 401) location.href = "giris";
+      else SarjUi.toast(err.message || "Geçmiş yüklenemedi.", "danger");
+    });
+  </script>
+</body>
+</html>

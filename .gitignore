@@ -1,0 +1,31 @@
+# Yerel sırlar ve ortam
+.env
+.env.*
+config.secrets.php
+
+# Veritabanı (asla yayınlama)
+/data/*
+!/data/.gitkeep
+!/data/.htaccess
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Geçici / IDE
+*.tmp
+*.log
+*.swp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.bak
+
+# Eski Node / dağıtım kalıntıları
+node_modules/
+.netlify/
+package.json
+package-lock.json

@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1628" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Şarj Hesap" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" href="apple-touch-icon.png" />
+  <title>Şarj Hesap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #07101c;
+      --ink: #e8eef7;
+      --muted: #8fa3bc;
+      --line: rgba(232, 238, 247, 0.12);
+      --accent: #2ec4b6;
+      --accent-dim: rgba(46, 196, 182, 0.16);
+      --warn: #f0a202;
+      --danger: #ff6b6b;
+      --pad: 1.25rem;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --font: "Manrope", sans-serif;
+      --display: "Sora", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg-deep);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 18px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background:
+        radial-gradient(100% 70% at 0% 0%, rgba(46, 196, 182, 0.18), transparent 50%),
+        linear-gradient(180deg, #0d1b31 0%, var(--bg-deep) 60%);
+      background-attachment: fixed;
+    }
+    .app {
+      width: min(420px, 100%);
+      margin: 0 auto;
+      padding:
+        calc(1rem + env(safe-area-inset-top, 0px))
+        max(var(--pad), env(safe-area-inset-right, 0px))
+        calc(1.1rem + var(--safe-b))
+        max(var(--pad), env(safe-area-inset-left, 0px));
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+    .brand__mark {
+      width: 1.45rem;
+      height: 1.45rem;
+      flex-shrink: 0;
+      color: var(--accent);
+      display: block;
+    }
+    .brand h1 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.18rem;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.4rem;
+      height: 2.4rem;
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--accent);
+      cursor: pointer;
+      padding: 0;
+      text-decoration: none;
+    }
+    .icon-btn svg { width: 1.2rem; height: 1.2rem; display: block; }
+    .result {
+      padding: 0.55rem 0.7rem;
+      border: 1px solid rgba(46, 196, 182, 0.28);
+      border-radius: 14px;
+      background: rgba(46, 196, 182, 0.08);
+      display: grid;
+      gap: 0.35rem;
+    }
+    .result__row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 0;
+      flex-wrap: nowrap;
+    }
+    .result__amp {
+      display: flex;
+      align-items: baseline;
+      gap: 0.35rem;
+      flex: 0 1 auto;
+      white-space: nowrap;
+    }
+    .result__label { color: var(--muted); font-size: 0.92rem; font-weight: 500; }
+    .result__value {
+      font-family: var(--display);
+      font-size: 1.55rem;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.15rem;
+    }
+    .result__value small {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-family: var(--font);
+      font-weight: 600;
+    }
+    .result__meta {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.2rem;
+      flex: 1 1 0;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-align: center;
+    }
+    .result__meta div {
+      min-width: 0;
+      padding: 0.22rem 0.15rem;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+    .result__meta span,
+    .result__meta strong {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .result__meta strong {
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-top: 0.05rem;
+    }
+    .result__meta .is-cost {
+      background: rgba(46, 196, 182, 0.14);
+    }
+    .result__meta .is-cost span { color: var(--accent); font-weight: 600; }
+    .result__meta .is-cost strong {
+      font-family: var(--display);
+      font-size: 1.22rem;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+      line-height: 1.05;
+    }
+    .result__totals {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.28rem 0.4rem;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.18);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .result__totals b {
+      color: var(--ink);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .result__totals .tot-cost {
+      color: var(--accent);
+    }
+    .hint {
+      margin: 0;
+      min-height: 0;
+      padding: 0;
+      border-left: 3px solid transparent;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+      line-height: 1.25;
+      visibility: hidden;
+      display: none;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+    .hint.is-on {
+      display: -webkit-box;
+      visibility: visible;
+      padding: 0.35rem 0.5rem;
+      border-left-color: var(--accent);
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .hint.warn { border-left-color: var(--warn); background: rgba(240, 162, 2, 0.12); }
+    .hint.danger { border-left-color: var(--danger); background: rgba(255, 107, 107, 0.12); }
+    .panel {
+      border-top: 1px solid var(--line);
+      padding-top: 0.6rem;
+    }
+    .form-grid { display: grid; gap: 0.7rem; }
+    label {
+      display: grid;
+      gap: 0.3rem;
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #102038;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      font: inherit;
+      font-size: 1.1rem;
+      font-weight: 600;
+      outline: none;
+      color-scheme: dark;
+    }
+    select option,
+    select optgroup {
+      background: #102038;
+      color: #e8eef7;
+    }
+    input:focus, select:focus {
+      border-color: rgba(46, 196, 182, 0.55);
+      box-shadow: 0 0 0 2px var(--accent-dim);
+    }
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .vehicle-block {
+      display: grid;
+      gap: 0.55rem;
+    }
+    .vehicle-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.4rem;
+      align-items: end;
+    }
+    .inline-field {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.55rem;
+      align-items: center;
+    }
+    .inline-field > span {
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .inline-field input {
+      margin: 0;
+    }
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.25rem;
+      padding: 0.2rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .segment button {
+      border: 0;
+      border-radius: 8px;
+      padding: 0.7rem 0.35rem;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .segment button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #04201c;
+    }
+    .range-block { display: grid; gap: 0.2rem; }
+    .range-block__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .range-block__top span {
+      font-size: 1.05rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .range-block__top strong { font-size: 1.25rem; }
+    input[type="range"] {
+      width: 100%;
+      height: 2.4rem;
+      margin: 0;
+      background: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 34px;
+      height: 34px;
+      margin-top: -12px;
+      border-radius: 50%;
+      border: 3px solid #04201c;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(46, 196, 182, 0.28);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 34px;
+      height: 34px;
+      border: 3px solid #04201c;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .setup { display: none; gap: 0.5rem; }
+    .setup.is-open { display: grid; }
+    .setup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.4rem;
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #04201c; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(255, 107, 107, 0.35);
+    }
+    .btn-charge {
+      width: 100%;
+      margin-top: 0.35rem;
+      padding: 0.95rem 1rem;
+      font-size: 1.15rem;
+    }
+    .btn-charge:disabled { opacity: 0.45; cursor: not-allowed; }
+    .calc.is-hidden, .is-hidden { display: none !important; }
+    .empty-setup { display: none; gap: 0.45rem; }
+    .empty-setup.is-visible { display: grid; }
+    .empty-setup p { color: var(--muted); font-size: 1.05rem; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M13.2 2.1 5.4 13.4c-.25.36 0 .86.44.86H11l-.9 7.4c-.08.7.82 1.1 1.26.56l7.8-11.3c.25-.36 0-.86-.44-.86H13.2l.9-7.4c.08-.7-.82-1.1-1.26-.56Z"/>
+        </svg>
+        <h1>Şarj Hesap</h1>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="priceBtn" aria-label="Birim fiyat" title="Birim fiyat">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 3 4.5 3 4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <a class="icon-btn" href="gecmis" aria-label="Şarj geçmişi" title="Geçmiş">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 8v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3.5 12a8.5 8.5 0 1 0 2.2-5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M3.5 4.5v4h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <button type="button" class="icon-btn" id="logoutBtn" aria-label="Çıkış" title="Çıkış">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M10 7V6a2 2 0 0 1 2-2h7v16h-7a2 2 0 0 1-2-2v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M3 12h11M10 8l-4 4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="result calc is-hidden" id="resultSection" aria-live="polite">
+      <div class="result__row">
+        <div class="result__amp">
+          <span class="result__label">Şarj ayarı</span>
+          <div class="result__value">
+            <span id="ampValue">—</span>
+            <small>A</small>
+          </div>
+        </div>
+        <div class="result__meta">
+          <div><span>kWh</span><strong id="energyValue">—</strong></div>
+          <div><span>kW</span><strong id="powerValue">—</strong></div>
+          <div><span>Süre</span><strong id="timeValue">—</strong></div>
+          <div class="is-cost"><span>≈₺</span><strong id="costValue">—</strong></div>
+        </div>
+      </div>
+      <div class="result__totals" id="vehicleTotals" aria-live="polite">
+        <span>Toplam <b id="totalEnergyValue">0</b> kWh</span>
+        <span class="tot-cost">≈<b id="totalCostValue">0</b> ₺</span>
+      </div>
+      <p class="hint" id="hintBox"></p>
+    </section>
+
+    <section class="panel" id="setupPanel">
+      <div class="empty-setup" id="emptySetup">
+        <p>Hesabına en az bir araç ekle. Sonra seçerek şarj kaydı tutabilirsin.</p>
+        <button type="button" class="btn btn-primary" id="startSetupBtn">Araç ekle</button>
+      </div>
+
+      <div class="vehicle-block calc is-hidden" id="vehiclePicker">
+        <div class="vehicle-row">
+          <label style="margin:0">
+            Araç
+            <select id="vehicleSelect" aria-label="Araç seç" autocomplete="off"></select>
+          </label>
+          <button type="button" class="btn btn-ghost" id="editVehicleBtn">Düzenle</button>
+          <button type="button" class="btn btn-primary" id="addVehicleBtn">+</button>
+        </div>
+        <div class="inline-field">
+          <span>Kilometre</span>
+          <input type="text" id="odometerKm" name="odometerKm" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="Opsiyonel · örn. 45230" />
+        </div>
+      </div>
+
+      <form class="setup" id="setupForm" autocomplete="off">
+        <div class="row-2">
+          <label>
+            Araç
+            <input type="text" id="vehicleName" name="vehicleName" autocomplete="off" maxlength="40" placeholder="ë-C4" />
+          </label>
+          <label>
+            Batarya (kWh)
+            <input type="text" id="batteryKwh" name="batteryKwh" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="46.3" required />
+          </label>
+        </div>
+        <div class="setup-actions">
+          <button type="button" class="btn btn-ghost" id="cancelSetupBtn">Vazgeç</button>
+          <button type="button" class="btn btn-danger is-hidden" id="deleteVehicleBtn">Sil</button>
+          <button type="submit" class="btn btn-primary" id="saveVehicleBtn">Kaydet</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel calc is-hidden" id="calcSection">
+      <div class="form-grid">
+        <div>
+          <label style="margin-bottom:0.25rem">Faz</label>
+          <div class="segment" role="group" aria-label="Faz seçimi">
+            <button type="button" id="phase1" aria-pressed="true">Monofaze</button>
+            <button type="button" id="phase3" aria-pressed="false">Trifaze</button>
+          </div>
+        </div>
+
+        <div class="range-block">
+          <div class="range-block__top">
+            <span>Mevcut</span>
+            <strong id="currentLabel">20%</strong>
+          </div>
+          <input type="range" id="currentSoc" min="0" max="100" value="20" />
+        </div>
+
+        <div class="range-block">
+          <div class="range-block__top">
+            <span>Hedef</span>
+            <strong id="targetLabel">100%</strong>
+          </div>
+          <input type="range" id="targetSoc" min="1" max="100" value="100" />
+        </div>
+
+        <div class="range-block">
+          <div class="range-block__top">
+            <span>Süre</span>
+            <strong id="durationLabel">8 sa</strong>
+          </div>
+          <input type="range" id="durationSlider" min="15" max="720" step="15" value="480" />
+        </div>
+
+        <div class="range-block">
+          <div class="range-block__top">
+            <span>Amper</span>
+            <strong id="ampLabel">16 A</strong>
+          </div>
+          <input type="range" id="ampSlider" min="8" max="32" step="1" value="16" />
+        </div>
+
+        <button type="button" class="btn btn-primary btn-charge" id="chargeBtn">Şarj et</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    if (!SarjApi.requireAuth("giris")) throw new Error("auth");
+
+    const V_SINGLE = 230;
+    const V_THREE = 400;
+    const SQRT3 = Math.sqrt(3);
+    const MIN_MINUTES = 15;
+    const MAX_MINUTES = 720;
+    const MIN_AMP = 8;
+    const MAX_AMP = 32;
+    const DEFAULT_PRICE = 3.5;
+
+    const els = {
+      emptySetup: document.getElementById("emptySetup"),
+      startSetupBtn: document.getElementById("startSetupBtn"),
+      vehiclePicker: document.getElementById("vehiclePicker"),
+      vehicleSelect: document.getElementById("vehicleSelect"),
+      editVehicleBtn: document.getElementById("editVehicleBtn"),
+      addVehicleBtn: document.getElementById("addVehicleBtn"),
+      setupForm: document.getElementById("setupForm"),
+      vehicleName: document.getElementById("vehicleName"),
+      batteryKwh: document.getElementById("batteryKwh"),
+      cancelSetupBtn: document.getElementById("cancelSetupBtn"),
+      deleteVehicleBtn: document.getElementById("deleteVehicleBtn"),
+      saveVehicleBtn: document.getElementById("saveVehicleBtn"),
+      calcSection: document.getElementById("calcSection"),
+      resultSection: document.getElementById("resultSection"),
+      phase1: document.getElementById("phase1"),
+      phase3: document.getElementById("phase3"),
+      currentSoc: document.getElementById("currentSoc"),
+      targetSoc: document.getElementById("targetSoc"),
+      currentLabel: document.getElementById("currentLabel"),
+      targetLabel: document.getElementById("targetLabel"),
+      durationSlider: document.getElementById("durationSlider"),
+      durationLabel: document.getElementById("durationLabel"),
+      ampSlider: document.getElementById("ampSlider"),
+      ampLabel: document.getElementById("ampLabel"),
+      ampValue: document.getElementById("ampValue"),
+      energyValue: document.getElementById("energyValue"),
+      powerValue: document.getElementById("powerValue"),
+      timeValue: document.getElementById("timeValue"),
+      costValue: document.getElementById("costValue"),
+      totalEnergyValue: document.getElementById("totalEnergyValue"),
+      totalCostValue: document.getElementById("totalCostValue"),
+      hintBox: document.getElementById("hintBox"),
+      chargeBtn: document.getElementById("chargeBtn"),
+      odometerKm: document.getElementById("odometerKm"),
+      priceBtn: document.getElementById("priceBtn"),
+      logoutBtn: document.getElementById("logoutBtn"),
+    };
+
+    let vehicles = [];
+    let vehicle = null;
+    let phase = 1;
+    let syncing = false;
+    let editingId = null;
+    let totalsReq = 0;
+    let unitPrice = DEFAULT_PRICE;
+    let priceUpdatedAt = null;
+    let priceSource = null;
+
+    function currentPrice() {
+      return Number.isFinite(unitPrice) && unitPrice > 0 ? unitPrice : DEFAULT_PRICE;
+    }
+
+    function formatPriceUpdatedAt(iso) {
+      if (!iso) return "henüz yok";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "henüz yok";
+      return d.toLocaleString("tr-TR", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function applyUserPrice(user) {
+      if (!user) return;
+      if (Number(user.pricePerKwh) > 0) unitPrice = Number(user.pricePerKwh);
+      priceUpdatedAt = user.priceUpdatedAt || priceUpdatedAt;
+      priceSource = user.priceSource || priceSource;
+    }
+
+    function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+    function clampAmp(n) {
+      const v = Math.round(Number(n));
+      return Number.isFinite(v) ? clamp(v, MIN_AMP, MAX_AMP) : 16;
+    }
+    function clampMinutes(n) {
+      const v = Math.round(Number(n) / 15) * 15;
+      return Number.isFinite(v) ? clamp(v, MIN_MINUTES, MAX_MINUTES) : 480;
+    }
+    function formatNum(n, digits = 1) {
+      return n.toLocaleString("tr-TR", { minimumFractionDigits: 0, maximumFractionDigits: digits });
+    }
+    function formatMinutes(mins, compact = false) {
+      const m = Math.round(mins);
+      if (m < 60) return compact ? `${m}d` : `${m} dk`;
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      if (rem === 0) return compact ? `${h}s` : `${h} sa`;
+      return compact ? `${h}:${String(rem).padStart(2, "0")}` : `${h} sa ${rem} dk`;
+    }
+    function powerFromAmps(amps, phaseCount) {
+      return phaseCount === 3 ? (SQRT3 * V_THREE * amps) / 1000 : (V_SINGLE * amps) / 1000;
+    }
+    function ampsFromPower(kw, phaseCount) {
+      return phaseCount === 3 ? (kw * 1000) / (SQRT3 * V_THREE) : (kw * 1000) / V_SINGLE;
+    }
+    function getSoc() {
+      let current = Number(els.currentSoc.value);
+      let target = Number(els.targetSoc.value);
+      if (target < current) {
+        target = current;
+        els.targetSoc.value = String(target);
+      }
+      return { current, target, delta: Math.max(0, target - current) };
+    }
+    function energyKwh() {
+      if (!vehicle) return 0;
+      return vehicle.batteryKwh * (getSoc().delta / 100);
+    }
+
+    function setPhase(next, { syncAmp = true } = {}) {
+      phase = next;
+      els.phase1.setAttribute("aria-pressed", next === 1 ? "true" : "false");
+      els.phase3.setAttribute("aria-pressed", next === 3 ? "true" : "false");
+      if (syncAmp) syncAmpFromDuration();
+    }
+
+    function updateLabels() {
+      const { current, target } = getSoc();
+      els.currentLabel.textContent = `${current}%`;
+      els.targetLabel.textContent = `${target}%`;
+      els.durationLabel.textContent = formatMinutes(Number(els.durationSlider.value));
+      els.ampLabel.textContent = `${clampAmp(els.ampSlider.value)} A`;
+    }
+
+    function updateResult(note) {
+      if (!vehicle) return;
+      const amps = clampAmp(els.ampSlider.value);
+      const minutes = Number(els.durationSlider.value);
+      const energy = energyKwh();
+      const power = powerFromAmps(amps, phase);
+      const price = currentPrice();
+      const cost = energy * price;
+
+      els.ampValue.textContent = String(amps);
+      els.energyValue.textContent = formatNum(energy, 1);
+      els.powerValue.textContent = formatNum(power, 1);
+      els.timeValue.textContent = formatMinutes(minutes, true);
+      els.costValue.textContent = formatNum(cost, cost >= 100 ? 0 : 1);
+
+      const canCharge = getSoc().delta > 0;
+      els.chargeBtn.disabled = !canCharge;
+
+      if (!canCharge) {
+        els.hintBox.className = "hint";
+        els.hintBox.textContent = "";
+        return;
+      }
+      if (note && (note.level === "danger" || note.level === "warn")) {
+        els.hintBox.className = note.level === "danger" ? "hint is-on danger" : "hint is-on warn";
+        els.hintBox.textContent = note.text;
+        return;
+      }
+      if (note && note.level === "ok") {
+        els.hintBox.className = "hint is-on";
+        els.hintBox.textContent = note.text;
+        return;
+      }
+      els.hintBox.className = "hint";
+      els.hintBox.textContent = "";
+    }
+
+    function syncAmpFromDuration() {
+      if (!vehicle || syncing) return;
+      syncing = true;
+      const energy = energyKwh();
+      const hours = Number(els.durationSlider.value) / 60;
+      let note = null;
+
+      if (energy <= 0 || hours <= 0) {
+        updateLabels();
+        updateResult(null);
+        syncing = false;
+        return;
+      }
+
+      const exact = ampsFromPower(energy / hours, phase);
+      els.ampSlider.value = String(clampAmp(exact));
+
+      if (exact > MAX_AMP + 0.2) {
+        const neededMins = clampMinutes((energy / powerFromAmps(MAX_AMP, phase)) * 60);
+        els.durationSlider.value = String(neededMins);
+        note = { level: "warn", text: `32 A sınır: süre ${formatMinutes(neededMins, true)} yapıldı.` };
+      }
+
+      updateLabels();
+      updateResult(note);
+      syncing = false;
+    }
+
+    function syncDurationFromAmp() {
+      if (!vehicle || syncing) return;
+      syncing = true;
+      const energy = energyKwh();
+      const amps = clampAmp(els.ampSlider.value);
+      let note = null;
+
+      if (energy <= 0) {
+        updateLabels();
+        updateResult(null);
+        syncing = false;
+        return;
+      }
+
+      const exactMins = (energy / powerFromAmps(amps, phase)) * 60;
+      els.durationSlider.value = String(clampMinutes(exactMins));
+      if (exactMins > MAX_MINUTES + 1) {
+        note = { level: "danger", text: `~${formatMinutes(exactMins, true)} gerekir; üst sınır 12s.` };
+      }
+      updateLabels();
+      updateResult(note);
+      syncing = false;
+    }
+
+    function fillVehicleSelect() {
+      els.vehicleSelect.innerHTML = "";
+      for (const row of vehicles) {
+        const opt = document.createElement("option");
+        opt.value = row.id;
+        opt.textContent = `${row.name} · ${formatNum(row.batteryKwh, 1)} kWh`;
+        els.vehicleSelect.appendChild(opt);
+      }
+    }
+
+    function renderTotals(energy, cost) {
+      const e = Number(energy) || 0;
+      const c = Number(cost) || 0;
+      els.totalEnergyValue.textContent = formatNum(e, e >= 100 ? 0 : 1);
+      els.totalCostValue.textContent = formatNum(c, c >= 100 ? 0 : 1);
+    }
+
+    async function loadVehicleTotals() {
+      if (!vehicle) {
+        renderTotals(0, 0);
+        return;
+      }
+      const req = ++totalsReq;
+      try {
+        const data = await SarjApi.api(`/charges?vehicleId=${encodeURIComponent(vehicle.id)}`);
+        if (req !== totalsReq) return;
+        const list = data.charges || [];
+        const energy = list.reduce((sum, row) => sum + (Number(row.energy) || 0), 0);
+        const cost = list.reduce((sum, row) => sum + (Number(row.cost) || 0), 0);
+        renderTotals(energy, cost);
+      } catch (err) {
+        if (err.status === 401) return;
+        if (req !== totalsReq) return;
+        renderTotals(0, 0);
+      }
+    }
+
+    function selectVehicle(id) {
+      vehicle = vehicles.find((v) => v.id === id) || vehicles[0] || null;
+      if (!vehicle) {
+        SarjApi.setSelectedVehicleId(null);
+        renderTotals(0, 0);
+        renderShell();
+        return;
+      }
+      SarjApi.setSelectedVehicleId(vehicle.id);
+      els.vehicleSelect.value = vehicle.id;
+      els.ampSlider.value = "16";
+      els.durationSlider.value = "480";
+      setPhase(vehicle.phase === 3 ? 3 : 1, { syncAmp: false });
+      syncAmpFromDuration();
+      renderShell();
+      loadVehicleTotals();
+    }
+
+    function renderShell() {
+      const setupOpen = els.setupForm.classList.contains("is-open");
+      const hasVehicles = vehicles.length > 0;
+      els.emptySetup.classList.toggle("is-visible", !hasVehicles && !setupOpen);
+      els.vehiclePicker.classList.toggle("is-hidden", !hasVehicles || setupOpen);
+      els.calcSection.classList.toggle("is-hidden", !hasVehicles || setupOpen);
+      els.resultSection.classList.toggle("is-hidden", !hasVehicles || setupOpen);
+    }
+
+    function showSetup({ create = false } = {}) {
+      editingId = create ? null : (vehicle && vehicle.id);
+      els.setupForm.classList.add("is-open");
+      els.deleteVehicleBtn.classList.toggle("is-hidden", !editingId);
+      els.cancelSetupBtn.style.visibility = vehicles.length ? "visible" : "hidden";
+
+      if (editingId && vehicle) {
+        els.vehicleName.value = vehicle.name === "Araç" ? "" : vehicle.name;
+        els.batteryKwh.value = String(vehicle.batteryKwh);
+      } else {
+        els.vehicleName.value = "";
+        els.batteryKwh.value = "";
+      }
+      renderShell();
+    }
+
+    function hideSetup() {
+      els.setupForm.classList.remove("is-open");
+      editingId = null;
+      renderShell();
+      if (vehicle) syncAmpFromDuration();
+    }
+
+    async function loadSettings() {
+      try {
+        const data = await SarjApi.api("/tariff?refresh=1");
+        applyUserPrice(data.user);
+        if (data.tariff?.pricePerKwh > 0 && data.tariff.online) {
+          unitPrice = Number(data.tariff.pricePerKwh);
+          priceUpdatedAt = data.tariff.updatedAt || priceUpdatedAt;
+          priceSource = "online";
+        }
+      } catch {
+        const data = await SarjApi.api("/me");
+        applyUserPrice(data.user);
+      }
+      syncAmpFromDuration();
+    }
+
+    async function editUnitPrice() {
+      let hint =
+        "Üç zamanlı gece (22:00–06:00) birim fiyatı.\n" +
+        "Vergiler dahil tahmini tutar kullanılır.\n" +
+        `Son güncelleme: ${formatPriceUpdatedAt(priceUpdatedAt)}`;
+      if (priceSource) hint += `\nKaynak: ${priceSource}`;
+
+      try {
+        const data = await SarjApi.api("/tariff?refresh=1");
+        applyUserPrice(data.user);
+        if (data.tariff) {
+          const t = data.tariff;
+          if (t.online && t.pricePerKwh > 0) {
+            unitPrice = Number(t.pricePerKwh);
+            priceUpdatedAt = t.updatedAt || priceUpdatedAt;
+            priceSource = "online";
+          }
+          hint =
+            (t.label || "Mesken üç zamanlı · Gece") + "\n" +
+            (t.taxNote || "Vergiler dahil tahmini") + "\n" +
+            `Son güncelleme: ${formatPriceUpdatedAt(t.updatedAt || priceUpdatedAt)}\n` +
+            `Kaynak: ${t.online ? "online" : (t.source || priceSource || "önbellek")}` +
+            (t.online ? "" : "\n(Online alınamadı; son güncel fiyat)");
+        }
+      } catch {
+        hint += "\n(Online alınamadı; son güncel fiyat)";
+      }
+
+      const value = await SarjUi.prompt(hint, {
+        title: "Birim fiyat",
+        label: "₺ / kWh",
+        type: "number",
+        inputMode: "decimal",
+        value: Number(unitPrice.toFixed(4)),
+        placeholder: "3,26",
+        min: 0.01,
+        max: 100,
+        step: 0.01,
+        confirmText: "Kaydet",
+        cancelText: "Vazgeç",
+        tone: "ok",
+      });
+      if (value == null) return;
+      const price = Number(String(value).replace(",", "."));
+      if (!Number.isFinite(price) || price <= 0 || price > 100) {
+        SarjUi.toast("Geçerli birim fiyat gir.", "warn");
+        return;
+      }
+      try {
+        const data = await SarjApi.api("/settings", {
+          method: "PUT",
+          body: JSON.stringify({ pricePerKwh: price }),
+        });
+        applyUserPrice(data.user);
+        unitPrice = Number(data.user?.pricePerKwh) > 0 ? Number(data.user.pricePerKwh) : price;
+        syncAmpFromDuration();
+        SarjUi.toast(
+          `Birim fiyat: ${formatNum(unitPrice, 2)} ₺/kWh · ${formatPriceUpdatedAt(priceUpdatedAt)}`,
+          "ok"
+        );
+      } catch (err) {
+        if (err.status === 401) return;
+        SarjUi.toast(err.message || "Fiyat kaydedilemedi.", "danger");
+      }
+    }
+
+    async function loadVehicles() {
+      const data = await SarjApi.api("/vehicles");
+      vehicles = data.vehicles || [];
+      fillVehicleSelect();
+      const preferred = SarjApi.getSelectedVehicleId();
+      const next = vehicles.find((v) => v.id === preferred) || vehicles[0] || null;
+      if (next) selectVehicle(next.id);
+      else {
+        vehicle = null;
+        renderShell();
+      }
+    }
+
+    async function saveCharge(payload, { force = false } = {}) {
+      return SarjApi.api("/charges", {
+        method: "POST",
+        body: JSON.stringify(Object.assign({}, payload, { force: !!force })),
+      });
+    }
+
+    async function recordCharge() {
+      if (!vehicle) return;
+      const { current, target, delta } = getSoc();
+      if (delta <= 0) return;
+
+      const amps = clampAmp(els.ampSlider.value);
+      const minutes = Number(els.durationSlider.value);
+      const energy = energyKwh();
+      const power = powerFromAmps(amps, phase);
+      const price = currentPrice();
+      const cost = energy * price;
+      const payload = {
+        vehicleId: vehicle.id,
+        from: current,
+        to: target,
+        amps,
+        phase,
+        minutes,
+        energy: Number(energy.toFixed(3)),
+        power: Number(power.toFixed(3)),
+        cost: Number(cost.toFixed(2)),
+        pricePerKwh: price,
+      };
+      const kmRaw = String(els.odometerKm.value || "").trim();
+      if (kmRaw !== "") {
+        const km = Number(kmRaw);
+        if (!Number.isFinite(km) || km < 0) {
+          SarjUi.toast("Geçerli bir km gir.", "warn");
+          els.odometerKm.focus();
+          return;
+        }
+        payload.km = Math.round(km);
+      }
+
+      els.chargeBtn.disabled = true;
+      try {
+        try {
+          await saveCharge(payload);
+        } catch (err) {
+          if (err.status === 401) return;
+          if (err.code === "DUPLICATE_HOUR") {
+            const ok = await SarjUi.confirm(
+              "Bu saatte bu araç için zaten bir şarj kaydı var.\n\nMükerreri önlemek için önce Geçmiş’ten o kaydı silmen gerekir.\n\nYine de eklemek istiyor musun?",
+              {
+                title: "Mükerrer kayıt",
+                tone: "warn",
+                confirmText: "Yine de ekle",
+                cancelText: "Vazgeç",
+              }
+            );
+            if (!ok) return;
+            await saveCharge(payload, { force: true });
+          } else {
+            throw err;
+          }
+        }
+
+        if (phase !== vehicle.phase) {
+          await SarjApi.api(`/vehicles/${vehicle.id}`, {
+            method: "PUT",
+            body: JSON.stringify({ phase }),
+          });
+          vehicle.phase = phase;
+        }
+
+        els.currentSoc.value = String(target);
+        syncAmpFromDuration();
+        await loadVehicleTotals();
+        SarjUi.toast("Şarj eklendi.", "ok");
+      } catch (err) {
+        if (err.status === 401) return;
+        SarjUi.toast(err.message || "Kayıt başarısız.", "danger");
+      } finally {
+        els.chargeBtn.disabled = getSoc().delta <= 0;
+      }
+    }
+
+    els.phase1.addEventListener("click", () => setPhase(1));
+    els.phase3.addEventListener("click", () => setPhase(3));
+    els.currentSoc.addEventListener("input", syncAmpFromDuration);
+    els.targetSoc.addEventListener("input", syncAmpFromDuration);
+    els.durationSlider.addEventListener("input", syncAmpFromDuration);
+    els.ampSlider.addEventListener("input", syncDurationFromAmp);
+    els.chargeBtn.addEventListener("click", recordCharge);
+    els.startSetupBtn.addEventListener("click", () => showSetup({ create: true }));
+    els.addVehicleBtn.addEventListener("click", () => showSetup({ create: true }));
+    els.editVehicleBtn.addEventListener("click", () => showSetup({ create: false }));
+    els.cancelSetupBtn.addEventListener("click", () => {
+      if (!vehicles.length) return;
+      hideSetup();
+    });
+    els.vehicleSelect.addEventListener("change", () => selectVehicle(els.vehicleSelect.value));
+    els.priceBtn.addEventListener("click", () => {
+      editUnitPrice().catch(() => {});
+    });
+    els.logoutBtn.addEventListener("click", () => {
+      SarjApi.logout();
+      location.href = "giris";
+    });
+
+    els.deleteVehicleBtn.addEventListener("click", async () => {
+      if (!editingId) return;
+      const ok = await SarjUi.confirm(
+        "Bu araç ve ona ait şarj kayıtları silinecek.",
+        { title: "Araç silinsin mi?", tone: "danger", confirmText: "Sil", cancelText: "Vazgeç" }
+      );
+      if (!ok) return;
+      try {
+        await SarjApi.api(`/vehicles/${editingId}`, { method: "DELETE" });
+        hideSetup();
+        await loadVehicles();
+        SarjUi.toast("Araç silindi.", "ok");
+      } catch (err) {
+        if (err.status === 401) return;
+        SarjUi.toast(err.message || "Silinemedi.", "danger");
+      }
+    });
+
+    els.setupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const batteryKwh = Number(els.batteryKwh.value);
+      if (!Number.isFinite(batteryKwh) || batteryKwh <= 0) {
+        els.batteryKwh.focus();
+        return;
+      }
+
+      const payload = {
+        name: (els.vehicleName.value || "Araç").trim().slice(0, 40) || "Araç",
+        batteryKwh,
+        phase,
+      };
+
+      els.saveVehicleBtn.disabled = true;
+      try {
+        if (editingId) {
+          const data = await SarjApi.api(`/vehicles/${editingId}`, {
+            method: "PUT",
+            body: JSON.stringify(payload),
+          });
+          SarjApi.setSelectedVehicleId(data.vehicle.id);
+        } else {
+          const data = await SarjApi.api("/vehicles", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          SarjApi.setSelectedVehicleId(data.vehicle.id);
+        }
+        hideSetup();
+        await loadVehicles();
+      } catch (err) {
+        if (err.status === 401) return;
+        SarjUi.toast(err.message || "Kaydedilemedi.", "danger");
+      } finally {
+        els.saveVehicleBtn.disabled = false;
+      }
+    });
+
+    Promise.all([loadSettings(), loadVehicles()]).catch((err) => {
+      if (err.status === 401) location.href = "giris";
+      else SarjUi.toast(err.message || "Araçlar yüklenemedi.", "danger");
+    });
+  </script>
+</body>
+</html>
