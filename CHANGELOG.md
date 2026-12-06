@@ -2,6 +2,11 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.1.3 — 2026-12-06
+
+- Bozuk/eski oturumda boş ekran düzeltildi → otomatik misafir modu
+- Giriş/Çıkış metin butonları her zaman görünür
+
 ## 1.1.2 — 2026-12-06
 
 - Üst ikonlar SVG yerine metin glifi (daha güvenilir render)
