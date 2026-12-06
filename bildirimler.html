@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a1628" />
+  <meta name="theme-color" content="#050b14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Şarj Hesap" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -13,33 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/theme.css?v=1.1.7" />
   <style>
-    :root {
-      --bg-deep: #07101c;
-      --ink: #e8eef7;
-      --muted: #8fa3bc;
-      --line: rgba(232, 238, 247, 0.12);
-      --accent: #2ec4b6;
-      --danger: #ff6b6b;
-      --pad: 1.25rem;
-      --safe-b: env(safe-area-inset-bottom, 0px);
-      --font: "Manrope", sans-serif;
-      --display: "Sora", sans-serif;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      min-height: 100%;
-      background: var(--bg-deep);
-      color: var(--ink);
-      font-family: var(--font);
-      font-size: 18px;
-    }
-    body {
-      background:
-        radial-gradient(100% 70% at 0% 0%, rgba(46, 196, 182, 0.18), transparent 50%),
-        linear-gradient(180deg, #0d1b31 0%, var(--bg-deep) 60%);
-      background-attachment: fixed;
-    }
     .app {
       width: min(420px, 100%);
       margin: 0 auto;
@@ -82,6 +58,7 @@
       flex-shrink: 0;
       color: var(--accent);
       display: block;
+      animation: brandGlow 3.2s ease-in-out infinite;
     }
     .brand h1 {
       font-family: var(--display);
@@ -92,6 +69,10 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      background: linear-gradient(110deg, #fff 20%, var(--accent) 55%, var(--accent-2) 90%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
     .icon-btn {
       display: inline-flex;
@@ -99,12 +80,13 @@
       justify-content: center;
       width: 2.25rem;
       height: 2.25rem;
-      border: 1px solid var(--line);
+      border: 1px solid rgba(46, 242, 200, 0.28);
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
+      background: linear-gradient(160deg, rgba(46, 242, 200, 0.12), rgba(91, 140, 255, 0.08));
       color: var(--accent);
       text-decoration: none;
       flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(46, 242, 200, 0.12);
     }
     .icon-btn svg { width: 1.15rem; height: 1.15rem; display: block; }
     .icon-glyph {
@@ -157,8 +139,9 @@
       gap: 0.4rem;
     }
     .msg.is-unread {
-      border-color: rgba(46, 196, 182, 0.45);
-      background: rgba(46, 196, 182, 0.08);
+      border-color: rgba(46, 242, 200, 0.5);
+      background: linear-gradient(145deg, rgba(46, 242, 200, 0.14), rgba(91, 140, 255, 0.08));
+      box-shadow: 0 0 16px rgba(46, 242, 200, 0.12);
     }
     .msg__top {
       display: flex;
@@ -219,10 +202,10 @@
     <p class="empty is-hidden" id="emptyState" data-i18n="noFeedback">Henüz geri bildirim yok.</p>
   </div>
 
-  <script src="js/api.js?v=1.1.6"></script>
-  <script src="js/i18n.js?v=1.1.6"></script>
-  <script src="js/ui.js?v=1.1.6"></script>
-  <script src="js/site.js?v=1.1.6"></script>
+  <script src="js/api.js?v=1.1.7"></script>
+  <script src="js/i18n.js?v=1.1.7"></script>
+  <script src="js/ui.js?v=1.1.7"></script>
+  <script src="js/site.js?v=1.1.7"></script>
   <script>
     if (!SarjApi.requireAuth("giris")) throw new Error("auth");
 

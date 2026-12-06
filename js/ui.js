@@ -29,19 +29,22 @@
         opacity: 1;
       }
       .sarj-toast.ok {
-        background: #0f2a26;
-        border: 1px solid rgba(46, 196, 182, 0.55);
+        background: #0a2422;
+        border: 1px solid rgba(46, 242, 200, 0.6);
         color: #7dffef;
+        box-shadow: 0 0 22px rgba(46, 242, 200, 0.25);
       }
       .sarj-toast.warn {
         background: #2a220d;
-        border: 1px solid rgba(240, 162, 2, 0.55);
+        border: 1px solid rgba(255, 193, 77, 0.55);
         color: #ffd27a;
+        box-shadow: 0 0 18px rgba(255, 193, 77, 0.2);
       }
       .sarj-toast.danger {
         background: #2a1215;
-        border: 1px solid rgba(255, 107, 107, 0.55);
+        border: 1px solid rgba(255, 94, 122, 0.55);
         color: #ffb0b0;
+        box-shadow: 0 0 18px rgba(255, 94, 122, 0.2);
       }
       .sarj-modal {
         position: fixed;
@@ -69,9 +72,9 @@
         display: grid;
         gap: 0.85rem;
       }
-      .sarj-modal__card.ok { border-color: rgba(46, 196, 182, 0.45); }
-      .sarj-modal__card.warn { border-color: rgba(240, 162, 2, 0.45); }
-      .sarj-modal__card.danger { border-color: rgba(255, 107, 107, 0.45); }
+      .sarj-modal__card.ok { border-color: rgba(46, 242, 200, 0.5); box-shadow: 0 0 28px rgba(46, 242, 200, 0.18); }
+      .sarj-modal__card.warn { border-color: rgba(255, 193, 77, 0.5); box-shadow: 0 0 24px rgba(255, 193, 77, 0.14); }
+      .sarj-modal__card.danger { border-color: rgba(255, 94, 122, 0.5); box-shadow: 0 0 24px rgba(255, 94, 122, 0.14); }
       .sarj-modal__badge {
         display: inline-flex;
         align-items: center;
@@ -83,16 +86,16 @@
         text-transform: uppercase;
       }
       .sarj-modal__card.ok .sarj-modal__badge {
-        background: rgba(46, 196, 182, 0.16);
-        color: #2ec4b6;
+        background: rgba(46, 242, 200, 0.18);
+        color: #2ef2c8;
       }
       .sarj-modal__card.warn .sarj-modal__badge {
-        background: rgba(240, 162, 2, 0.16);
-        color: #f0a202;
+        background: rgba(255, 193, 77, 0.16);
+        color: #ffc14d;
       }
       .sarj-modal__card.danger .sarj-modal__badge {
-        background: rgba(255, 107, 107, 0.16);
-        color: #ff6b6b;
+        background: rgba(255, 94, 122, 0.16);
+        color: #ff5e7a;
       }
       .sarj-modal__title {
         font: 700 1.15rem/1.2 "Sora", sans-serif;
@@ -124,8 +127,8 @@
         color-scheme: dark;
       }
       .sarj-modal__field input:focus {
-        border-color: rgba(46, 196, 182, 0.55);
-        box-shadow: 0 0 0 2px rgba(46, 196, 182, 0.16);
+        border-color: rgba(46, 242, 200, 0.65);
+        box-shadow: 0 0 0 2px rgba(46, 242, 200, 0.18), 0 0 14px rgba(46, 242, 200, 0.18);
       }
       .sarj-modal__actions {
         display: grid;
@@ -146,9 +149,13 @@
         color: #8fa3bc;
         border: 1px solid rgba(232, 238, 247, 0.14);
       }
-      .sarj-modal__btn.ok { background: #2ec4b6; color: #04201c; }
-      .sarj-modal__btn.warn { background: #f0a202; color: #1f1502; }
-      .sarj-modal__btn.danger { background: #ff6b6b; color: #2a0b0b; }
+      .sarj-modal__btn.ok {
+        background: linear-gradient(135deg, #2ef2c8, #5b8cff);
+        color: #041820;
+        box-shadow: 0 0 16px rgba(46, 242, 200, 0.35);
+      }
+      .sarj-modal__btn.warn { background: #ffc14d; color: #1f1502; }
+      .sarj-modal__btn.danger { background: #ff5e7a; color: #2a0b0b; }
       .is-hidden { display: none !important; }
     `;
     document.head.appendChild(style);

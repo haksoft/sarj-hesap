@@ -9,7 +9,7 @@
       .site-footer {
         margin-top: auto;
         padding-top: 1.25rem;
-        border-top: 1px solid rgba(232, 238, 247, 0.12);
+        border-top: 1px solid rgba(120, 220, 255, 0.16);
         display: grid;
         gap: 0.85rem;
       }
@@ -22,17 +22,21 @@
         font-family: "Sora", sans-serif;
         font-size: 1.05rem;
         letter-spacing: -0.03em;
+        background: linear-gradient(110deg, #fff 15%, #2ef2c8 55%, #5b8cff 95%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
       }
       .site-footer__brand span {
-        color: #8fa3bc;
+        color: #8ba3c4;
         font-size: 0.92rem;
         line-height: 1.35;
       }
       .site-footer__toggle {
         appearance: none;
-        border: 1px solid rgba(232, 238, 247, 0.12);
-        background: rgba(16, 32, 56, 0.7);
-        color: #e8eef7;
+        border: 1px solid rgba(46, 242, 200, 0.28);
+        background: linear-gradient(160deg, rgba(46, 242, 200, 0.1), rgba(91, 140, 255, 0.08));
+        color: #f2f7ff;
         border-radius: 10px;
         padding: 0.7rem 0.9rem;
         font: inherit;
@@ -40,6 +44,7 @@
         font-weight: 700;
         cursor: pointer;
         text-align: left;
+        box-shadow: 0 0 14px rgba(46, 242, 200, 0.1);
       }
       .site-footer__form {
         display: none;
@@ -71,8 +76,8 @@
       }
       .site-footer__form input:focus,
       .site-footer__form textarea:focus {
-        border-color: rgba(46, 196, 182, 0.55);
-        box-shadow: 0 0 0 2px rgba(46, 196, 182, 0.16);
+        border-color: rgba(46, 242, 200, 0.65);
+        box-shadow: 0 0 0 2px rgba(46, 242, 200, 0.18), 0 0 14px rgba(46, 242, 200, 0.18);
       }
       .site-footer__hp {
         position: absolute !important;
@@ -93,22 +98,23 @@
         border: 0;
         border-radius: 10px;
         padding: 0.8rem 1rem;
-        background: #2ec4b6;
-        color: #062019;
+        background: linear-gradient(135deg, #2ef2c8 0%, #5eead4 45%, #5b8cff 100%);
+        color: #041820;
         font: inherit;
         font-size: 1.05rem;
         font-weight: 800;
         cursor: pointer;
+        box-shadow: 0 0 18px rgba(46, 242, 200, 0.35);
       }
       .site-footer__submit:disabled { opacity: 0.5; cursor: not-allowed; }
       .site-footer__msg {
-        color: #8fa3bc;
+        color: #8ba3c4;
         font-size: 0.92rem;
         line-height: 1.35;
         min-height: 1.2em;
       }
-      .site-footer__msg.is-ok { color: #2ec4b6; }
-      .site-footer__msg.is-err { color: #ff6b6b; }
+      .site-footer__msg.is-ok { color: #2ef2c8; }
+      .site-footer__msg.is-err { color: #ff5e7a; }
       .site-footer__copy {
         color: #6f829a;
         font-size: 0.85rem;
@@ -118,7 +124,7 @@
         align-items: baseline;
       }
       .site-footer__copy a {
-        color: #2ec4b6;
+        color: #2ef2c8;
         text-decoration: none;
         font-weight: 700;
       }
@@ -142,7 +148,7 @@
     } catch {
       /* ignore */
     }
-    return { version: "1.1.6", released: "" };
+    return { version: "1.1.7", released: "" };
   }
 
   async function fetchChallenge(action) {

@@ -2,6 +2,11 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.1.7 — 2026-12-07
+
+- Neon tema canlandırması (cyan / elektrik mavi / magenta glow)
+- Ortak `css/theme.css`
+
 ## 1.1.6 — 2026-12-07
 
 - Km alanında aracın son km’si placeholder

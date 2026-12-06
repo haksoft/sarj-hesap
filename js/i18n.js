@@ -395,15 +395,16 @@
         width: 2.25rem;
         height: 2.25rem;
         padding: 0;
-        border: 1px solid rgba(232, 238, 247, 0.12);
+        border: 1px solid rgba(46, 242, 200, 0.35);
         border-radius: 10px;
-        background: rgba(46, 196, 182, 0.18);
-        color: #2ec4b6;
+        background: linear-gradient(145deg, rgba(46, 242, 200, 0.22), rgba(91, 140, 255, 0.16));
+        color: #2ef2c8;
         font: inherit;
         font-size: 0.72rem;
         font-weight: 800;
         letter-spacing: 0.02em;
         cursor: pointer;
+        box-shadow: 0 0 12px rgba(46, 242, 200, 0.2);
       }
     `;
     document.head.appendChild(style);

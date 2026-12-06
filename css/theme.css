@@ -1,0 +1,59 @@
+:root {
+  --bg-deep: #050b14;
+  --bg-panel: #0c1a2e;
+  --ink: #f2f7ff;
+  --muted: #8ba3c4;
+  --line: rgba(120, 220, 255, 0.16);
+  --accent: #2ef2c8;
+  --accent-2: #5b8cff;
+  --accent-3: #ff5ec8;
+  --accent-dim: rgba(46, 242, 200, 0.18);
+  --accent-2-dim: rgba(91, 140, 255, 0.18);
+  --glow: 0 0 18px rgba(46, 242, 200, 0.35);
+  --glow-soft: 0 0 28px rgba(91, 140, 255, 0.18);
+  --warn: #ffc14d;
+  --danger: #ff5e7a;
+  --pad: 1.25rem;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --font: "Manrope", sans-serif;
+  --display: "Sora", sans-serif;
+}
+
+html, body {
+  min-height: 100%;
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 18px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background:
+    radial-gradient(95% 60% at 0% -8%, rgba(46, 242, 200, 0.26), transparent 55%),
+    radial-gradient(80% 50% at 100% 0%, rgba(91, 140, 255, 0.2), transparent 52%),
+    radial-gradient(70% 45% at 70% 100%, rgba(255, 94, 200, 0.1), transparent 55%),
+    linear-gradient(180deg, #0b1730 0%, var(--bg-deep) 58%);
+  background-attachment: fixed;
+}
+
+@keyframes neonPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(46, 242, 200, 0.28), 0 0 14px rgba(46, 242, 200, 0.16);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(46, 242, 200, 0.45), 0 0 26px rgba(46, 242, 200, 0.32), 0 0 40px rgba(91, 140, 255, 0.12);
+  }
+}
+
+@keyframes brandGlow {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(46, 242, 200, 0.45)); }
+  50% { filter: drop-shadow(0 0 10px rgba(46, 242, 200, 0.85)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result,
+  .brand__mark {
+    animation: none !important;
+  }
+}
