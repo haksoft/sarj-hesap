@@ -2,6 +2,10 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.1.9 — 2026-12-07
+
+- Giriş / Çıkış üst barda metin yerine ikon
+
 ## 1.1.8 — 2026-12-07
 
 - Alan bazlı renkler: km (mavi), ₺ (amber), mevcut/hedef/süre/amper ayrı neon tonları
