@@ -8,6 +8,15 @@ DirectoryIndex index.html
   Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
   # HTTPS yanıtlarında HSTS
   Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+
+  # HTML her zaman taze; JS kısa önbellek (sürüm query ile kırılır)
+  <FilesMatch "\.(html)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(js)$">
+    Header set Cache-Control "public, max-age=300"
+  </FilesMatch>
 </IfModule>
 
 <IfModule mod_setenvif.c>

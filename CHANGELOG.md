@@ -2,6 +2,11 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.1.2 — 2026-12-06
+
+- Üst ikonlar SVG yerine metin glifi (daha güvenilir render)
+- HTML/JS önbellek kırımı (`?v=` + Cache-Control)
+
 ## 1.1.1 — 2026-12-06
 
 - Üst bar taşması düzeltildi (ikonlar + dil seçici)

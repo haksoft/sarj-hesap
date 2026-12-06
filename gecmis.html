@@ -107,6 +107,12 @@
       text-decoration: none;
     }
     .icon-btn svg { width: 1.15rem; height: 1.15rem; display: block; }
+    .icon-glyph {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1;
+      pointer-events: none;
+    }
     .list-cap {
       color: var(--muted);
       font-size: 0.9rem;
@@ -322,9 +328,7 @@
       </a>
       <div class="top-actions">
         <a class="icon-btn" href="./" data-i18n-aria="backHome" data-i18n-title="back" aria-label="Hesaba dön" title="Geri">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <span class="icon-glyph" aria-hidden="true">‹</span>
         </a>
       </div>
     </header>
@@ -367,10 +371,10 @@
     </div>
   </div>
 
-  <script src="js/api.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/site.js"></script>
+  <script src="js/api.js?v=1.1.2"></script>
+  <script src="js/i18n.js?v=1.1.2"></script>
+  <script src="js/ui.js?v=1.1.2"></script>
+  <script src="js/site.js?v=1.1.2"></script>
   <script>
     if (!SarjApi.requireAuth("giris")) throw new Error("auth");
 
