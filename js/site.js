@@ -148,7 +148,31 @@
     } catch {
       /* ignore */
     }
-    return { version: "1.1.11", released: "" };
+    return { version: "1.1.12", released: "" };
+  }
+
+  function isOnHomePage() {
+    const page = String(location.pathname || "").replace(/\\/g, "/").split("/").pop() || "";
+    return page === "" || /^index\.html?$/i.test(page);
+  }
+
+  function goHomeHard() {
+    if (isOnHomePage()) {
+      location.reload();
+      return;
+    }
+    location.href = "./";
+  }
+
+  function bindBrandHome() {
+    document.querySelectorAll("a.brand[href]").forEach((el) => {
+      if (el.dataset.homeBound === "1") return;
+      el.dataset.homeBound = "1";
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        goHomeHard();
+      });
+    });
   }
 
   async function fetchChallenge(action) {
@@ -277,11 +301,18 @@
     mountFooter,
     withBotPayload,
     fetchChallenge,
+    goHomeHard,
+    bindBrandHome,
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => mountFooter());
-  } else {
+  function bootSite() {
+    bindBrandHome();
     mountFooter();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootSite);
+  } else {
+    bootSite();
   }
 })(window);

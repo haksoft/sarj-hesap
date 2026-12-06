@@ -2,6 +2,10 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.1.12 — 2026-12-07
+
+- Logo/başlık tüm sayfalarda ana sayfaya gider ve yeniler
+
 ## 1.1.11 — 2026-12-07
 
 - Araç düzenle / ekle butonları ikon
