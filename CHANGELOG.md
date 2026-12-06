@@ -2,6 +2,10 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.1.11 — 2026-12-07
+
+- Araç düzenle / ekle butonları ikon
+
 ## 1.1.10 — 2026-12-07
 
 - Çoklu kullanıcı izolasyonu: şarj budaması kullanıcıya özel

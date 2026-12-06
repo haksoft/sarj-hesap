@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/theme.css?v=1.1.10" />
+  <link rel="stylesheet" href="css/theme.css?v=1.1.11" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     .app {
@@ -298,6 +298,9 @@
       gap: 0.4rem;
       align-items: end;
     }
+    .vehicle-row .icon-btn {
+      margin-bottom: 0.1rem;
+    }
     .inline-field {
       display: grid;
       grid-template-columns: auto 1fr;
@@ -494,8 +497,12 @@
             <span data-i18n="vehicle">Araç</span>
             <select id="vehicleSelect" data-i18n-aria="selectVehicle" aria-label="Araç seç" autocomplete="off"></select>
           </label>
-          <button type="button" class="btn btn-ghost" id="editVehicleBtn" data-i18n="edit">Düzenle</button>
-          <button type="button" class="btn btn-primary" id="addVehicleBtn">+</button>
+          <button type="button" class="icon-btn" id="editVehicleBtn" data-i18n-aria="edit" data-i18n-title="edit" aria-label="Düzenle" title="Düzenle">
+            <span class="icon-glyph" aria-hidden="true">✎</span>
+          </button>
+          <button type="button" class="icon-btn" id="addVehicleBtn" data-i18n-aria="addVehicle" data-i18n-title="addVehicle" aria-label="Araç ekle" title="Araç ekle">
+            <span class="icon-glyph" aria-hidden="true">+</span>
+          </button>
         </div>
         <div class="inline-field tone-km">
           <span data-i18n="odometer">Kilometre</span>
@@ -569,10 +576,10 @@
     </section>
   </div>
 
-  <script src="js/api.js?v=1.1.10"></script>
-  <script src="js/i18n.js?v=1.1.10"></script>
-  <script src="js/ui.js?v=1.1.10"></script>
-  <script src="js/site.js?v=1.1.10"></script>
+  <script src="js/api.js?v=1.1.11"></script>
+  <script src="js/i18n.js?v=1.1.11"></script>
+  <script src="js/ui.js?v=1.1.11"></script>
+  <script src="js/site.js?v=1.1.11"></script>
   <script>
     const V_SINGLE = 230;
     const V_THREE = 400;
