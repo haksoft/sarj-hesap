@@ -46,12 +46,15 @@ https://sarj.haksoft.tr/api/auth/google/callback
 
 Client ID / Secret’ı `config.secrets.php` veya env’e koy.
 
-İstersen canlıda host’u sabitlemek için secrets dosyasına şunları ekleyebilirsin:
+İstersen URL’leri sabitle (lokal ve prod ayrı; istek host’una göre seçilir):
 
 ```php
 'app_url' => 'https://sarj.haksoft.tr',
+'app_url_local' => 'http://localhost/eSarj',
 'allowed_hosts' => ['sarj.haksoft.tr', 'localhost', '127.0.0.1'],
 ```
+
+İkisini de boş bırakırsan adres her istekte otomatik üretilir; sorun olmaz.
 
 ## Güvenlik
 

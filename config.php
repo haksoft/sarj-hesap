@@ -39,7 +39,10 @@ return [
     'token_days' => 30,
     'google_client_id' => $env('GOOGLE_CLIENT_ID'),
     'google_client_secret' => $env('GOOGLE_CLIENT_SECRET'),
-    // Üretimde sabitlemek için config.secrets.php veya APP_URL
+    // Ortama göre: app_url (prod), app_url_local (WAMP). Boşsa istek host'undan üretilir.
     'app_url' => $env('APP_URL') !== '' ? $env('APP_URL') : (string) ($secrets['app_url'] ?? ''),
+    'app_url_local' => $env('APP_URL_LOCAL') !== ''
+        ? $env('APP_URL_LOCAL')
+        : (string) ($secrets['app_url_local'] ?? ''),
     'allowed_hosts' => $allowedHosts,
 ];

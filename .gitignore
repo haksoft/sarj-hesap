@@ -14,10 +14,11 @@ config.secrets.php
 *.db-wal
 *.db-shm
 
-# Geçici / IDE
+# Geçici / IDE / paket
 *.tmp
 *.log
 *.swp
+*.zip
 .DS_Store
 Thumbs.db
 .idea/

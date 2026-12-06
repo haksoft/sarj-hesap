@@ -40,5 +40,8 @@ return [
     'google_client_id' => $env('GOOGLE_CLIENT_ID'),
     'google_client_secret' => $env('GOOGLE_CLIENT_SECRET'),
     'app_url' => $env('APP_URL') !== '' ? $env('APP_URL') : (string) ($secrets['app_url'] ?? ''),
+    'app_url_local' => $env('APP_URL_LOCAL') !== ''
+        ? $env('APP_URL_LOCAL')
+        : (string) ($secrets['app_url_local'] ?? ''),
     'allowed_hosts' => $allowedHosts,
 ];

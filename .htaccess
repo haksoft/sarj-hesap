@@ -6,6 +6,13 @@ DirectoryIndex index.html
   Header set X-Frame-Options "SAMEORIGIN"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
   Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  # HTTPS yanıtlarında HSTS
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+</IfModule>
+
+<IfModule mod_setenvif.c>
+  SetEnvIf HTTPS on HTTPS=1
+  SetEnvIf X-Forwarded-Proto https HTTPS=1
 </IfModule>
 
 <IfModule mod_rewrite.c>
@@ -18,9 +25,12 @@ DirectoryIndex index.html
   RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # Hassas dizinler doğrudan web'den okunmasın
+  # Hassas / gereksiz yollar web'den kapalı
   RewriteRule ^lib/ - [F,L]
   RewriteRule ^data/ - [F,L]
+  RewriteRule ^(version\.php|CHANGELOG\.md|README\.md|SECURITY\.md|CONTRIBUTING\.md|LICENSE)$ - [F,L]
+  RewriteRule ^config\.(example|secrets\.example)\.php$ - [F,L]
+  RewriteRule ^(\.gitignore|\.gitattributes)$ - [F,L]
 
   # Authorization başlığını PHP'ye ilet
   RewriteCond %{HTTP:Authorization} .
@@ -48,6 +58,10 @@ DirectoryIndex index.html
   Require all denied
 </FilesMatch>
 
-<FilesMatch "^(config\.php|config\.secrets\.php)$">
+<FilesMatch "^(config\.php|config\.secrets\.php|version\.php)$">
+  Require all denied
+</FilesMatch>
+
+<FilesMatch "\.(md|gitignore|gitattributes)$">
   Require all denied
 </FilesMatch>

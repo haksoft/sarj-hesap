@@ -12,16 +12,36 @@ final class AppUrl
      */
     public static function resolve(array $config): array
     {
-        $fixed = trim((string) ($config['app_url'] ?? ''));
+        $reqHost = strtolower(preg_replace('/:\d+$/', '', self::host()) ?: self::host());
+        $isLocal = in_array($reqHost, ['localhost', '127.0.0.1'], true);
+
+        // Lokal / prod ayrı sabitlenebilir
+        $fixed = '';
+        if ($isLocal) {
+            $fixed = trim((string) ($config['app_url_local'] ?? ''));
+        }
+        if ($fixed === '') {
+            $fixed = trim((string) ($config['app_url'] ?? ''));
+        }
+
         if ($fixed !== '') {
             $parts = parse_url($fixed);
             $scheme = strtolower((string) ($parts['scheme'] ?? 'https'));
             $host = (string) ($parts['host'] ?? '');
             $port = isset($parts['port']) ? ':' . (int) $parts['port'] : '';
             $path = isset($parts['path']) ? rtrim((string) $parts['path'], '/') : '';
-            if ($host === '') {
+            $fixedHost = strtolower($host);
+
+            // Prod URL lokal istekte dayatılmasın (ve tersi)
+            if (
+                $host === ''
+                || ($fixedHost !== '' && $fixedHost !== $reqHost
+                    && $fixedHost !== 'www.' . $reqHost
+                    && $reqHost !== 'www.' . $fixedHost)
+            ) {
                 return self::fromRequest($config);
             }
+
             $hostPort = $host . $port;
             return [
                 'scheme' => $scheme === 'http' ? 'http' : 'https',
