@@ -2,6 +2,11 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.1.5 — 2026-12-07
+
+- Geçmiş özeti: son dolum tüketim hesabına dahil edilmez (henüz harcanmamış)
+- kWh/100km = önceki şarj enerjileri / (son km − ilk km)
+
 ## 1.1.4 — 2026-12-06
 
 - `t` isim çakışması düzeltildi (çeviri yardımcısı `tr`)
