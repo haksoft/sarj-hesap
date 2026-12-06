@@ -1,6 +1,10 @@
-# Sürüm notları
+﻿# Sürüm notları
 
 `version.php` ile aynı numarayı kullan.
+
+## 1.1.13 — 2026-12-07
+
+- Araç seçici yüksekliği düzenle/ekle ikonlarıyla eşitlendi
 
 ## 1.1.12 — 2026-12-07
 
@@ -77,3 +81,4 @@
 - Ana sayfada okunmamış bildirim sayısı
 - Bot koruması, HTTPS yönlendirme
 - Footer’da sürüm bilgisi
+

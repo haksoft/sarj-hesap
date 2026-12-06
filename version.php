@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 declare(strict_types=1);
 
 /**
@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 
 return [
-    'version' => '1.1.12',
+    'version' => '1.1.13',
     'released' => '2026-12-07',
     'name' => 'Şarj Hesap',
 ];
