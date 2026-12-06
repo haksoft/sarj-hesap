@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/theme.css?v=1.1.7" />
+  <link rel="stylesheet" href="css/theme.css?v=1.1.8" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     .app {
@@ -104,13 +104,11 @@
     }
     .result {
       padding: 0.75rem 0.8rem 0.85rem;
-      border: 1px solid rgba(46, 242, 200, 0.32);
+      border: 1px solid rgba(46, 242, 200, 0.28);
       border-radius: 14px;
-      background:
-        linear-gradient(145deg, rgba(46, 242, 200, 0.14), rgba(91, 140, 255, 0.08) 55%, rgba(255, 94, 200, 0.05));
+      background: rgba(12, 26, 46, 0.72);
       display: grid;
       gap: 0.5rem;
-      animation: neonPulse 4.5s ease-in-out infinite;
     }
     .result__row {
       display: flex;
@@ -127,16 +125,17 @@
       white-space: nowrap;
     }
     .result__label { color: var(--muted); font-size: 0.92rem; font-weight: 500; }
+    .result__amp[class*="tone-"] .result__label { color: var(--tone); font-weight: 600; }
     .result__value {
       font-family: var(--display);
       font-size: 1.55rem;
       letter-spacing: -0.04em;
       line-height: 1;
-      color: var(--accent);
+      color: var(--tone, var(--accent));
       display: inline-flex;
       align-items: baseline;
       gap: 0.15rem;
-      text-shadow: 0 0 14px rgba(46, 242, 200, 0.4);
+      text-shadow: 0 0 14px rgba(var(--tone-rgb, 46, 242, 200), 0.4);
     }
     .result__value small {
       font-size: 0.95rem;
@@ -173,18 +172,15 @@
       font-size: 0.95rem;
       margin-top: 0.05rem;
     }
-    .result__meta .is-cost {
-      background: linear-gradient(160deg, rgba(46, 242, 200, 0.22), rgba(91, 140, 255, 0.14));
-      box-shadow: inset 0 0 12px rgba(46, 242, 200, 0.12);
-    }
-    .result__meta .is-cost span { color: var(--accent); font-weight: 600; }
-    .result__meta .is-cost strong {
+    .result__meta .tone-chip strong,
+    .result__mid .tone-chip strong {
       font-family: var(--display);
-      font-size: 1.22rem;
+      font-size: 1.05rem;
       letter-spacing: -0.03em;
-      color: var(--accent);
       line-height: 1.05;
-      text-shadow: 0 0 12px rgba(46, 242, 200, 0.45);
+    }
+    .result__meta .tone-money strong {
+      font-size: 1.22rem;
     }
     .result__mid {
       display: grid;
@@ -215,17 +211,8 @@
       margin-top: 0.12rem;
       font-variant-numeric: tabular-nums;
     }
-    .result__mid .is-cost {
-      background: linear-gradient(160deg, rgba(46, 242, 200, 0.22), rgba(91, 140, 255, 0.14));
-      box-shadow: inset 0 0 12px rgba(46, 242, 200, 0.12);
-    }
-    .result__mid .is-cost span { color: var(--accent); font-weight: 600; }
-    .result__mid .is-cost strong {
-      font-family: var(--display);
+    .result__mid .tone-chip strong {
       font-size: 1.12rem;
-      letter-spacing: -0.03em;
-      color: var(--accent);
-      text-shadow: 0 0 12px rgba(46, 242, 200, 0.4);
     }
     .result__totals {
       display: flex;
@@ -244,7 +231,6 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
-    .result__totals .tot-cost { color: var(--accent); }
     label {
       display: grid;
       gap: 0.3rem;
@@ -369,7 +355,7 @@
 
     <section class="result" aria-live="polite">
       <div class="result__row">
-        <div class="result__amp">
+        <div class="result__amp tone-days">
           <span class="result__label" data-i18n="duration">Süre</span>
           <div class="result__value">
             <span id="sumDays">0</span>
@@ -377,29 +363,29 @@
           </div>
         </div>
         <div class="result__meta">
-          <div><span>kWh</span><strong id="sumEnergy">0</strong></div>
-          <div><span data-i18n="avgDay">Ort/gün</span><strong id="sumAvgEnergy">0</strong></div>
-          <div><span data-i18n="records">Kayıt</span><strong id="sumCount">0</strong></div>
-          <div class="is-cost"><span>≈₺</span><strong id="sumCost">0</strong></div>
+          <div class="tone-energy tone-chip"><span>kWh</span><strong id="sumEnergy">0</strong></div>
+          <div class="tone-power tone-chip"><span data-i18n="avgDay">Ort/gün</span><strong id="sumAvgEnergy">0</strong></div>
+          <div class="tone-phase tone-chip"><span data-i18n="records">Kayıt</span><strong id="sumCount">0</strong></div>
+          <div class="tone-money tone-chip"><span>≈₺</span><strong id="sumCost">0</strong></div>
         </div>
       </div>
       <div class="result__mid" id="sumMid">
-        <div>
+        <div class="tone-km tone-chip">
           <span data-i18n="distance">Mesafe</span>
           <strong id="sumDistance">—</strong>
         </div>
-        <div class="is-cost">
+        <div class="tone-money tone-chip">
           <span data-i18n="costPer100">₺/100km</span>
           <strong id="sumCostPer100">—</strong>
         </div>
-        <div class="is-cost">
+        <div class="tone-energy tone-chip">
           <span data-i18n="kwhPer100">kWh/100km</span>
           <strong id="sumKwhPer100">—</strong>
         </div>
       </div>
       <div class="result__totals" id="sumNote">
         <span data-i18n="noKm">Km bilgisi yok</span>
-        <span class="tot-cost">—</span>
+        <span class="tot-money">—</span>
       </div>
     </section>
 
@@ -419,10 +405,10 @@
     </div>
   </div>
 
-  <script src="js/api.js?v=1.1.7"></script>
-  <script src="js/i18n.js?v=1.1.7"></script>
-  <script src="js/ui.js?v=1.1.7"></script>
-  <script src="js/site.js?v=1.1.7"></script>
+  <script src="js/api.js?v=1.1.8"></script>
+  <script src="js/i18n.js?v=1.1.8"></script>
+  <script src="js/ui.js?v=1.1.8"></script>
+  <script src="js/site.js?v=1.1.8"></script>
   <script>
     if (!SarjApi.requireAuth("giris")) throw new Error("auth");
 
@@ -537,17 +523,17 @@
         els.sumKwhPer100.textContent = formatNum(kwhPer100, 1);
         const bits = [`${tr("lastKm")} <b>${formatNum(lastKm, 0)}</b>`];
         if (avgKm != null) bits.push(`${tr("avgShort")} <b>${formatNum(avgKm, 0)}</b>/${tr("days")}`);
-        els.sumNote.innerHTML = `<span>${bits.join(" · ")}</span>`;
+        els.sumNote.innerHTML = `<span class="tone-km tone-text">${bits.join(" · ")}</span>`;
       } else if (lastKm != null) {
         els.sumDistance.textContent = "—";
         els.sumCostPer100.textContent = "—";
         els.sumKwhPer100.textContent = "—";
-        els.sumNote.innerHTML = `<span>${tr("lastKm")} <b>${formatNum(lastKm, 0)}</b></span><span class="tot-cost">${tr("needTwo")}</span>`;
+        els.sumNote.innerHTML = `<span class="tone-km">${tr("lastKm")} <b class="tone-text">${formatNum(lastKm, 0)}</b></span><span class="tot-money">${tr("needTwo")}</span>`;
       } else {
         els.sumDistance.textContent = "—";
         els.sumCostPer100.textContent = "—";
         els.sumKwhPer100.textContent = "—";
-        els.sumNote.innerHTML = `<span>${tr("noKm")}</span><span class="tot-cost">—</span>`;
+        els.sumNote.innerHTML = `<span>${tr("noKm")}</span><span class="tot-money">—</span>`;
       }
     }
 

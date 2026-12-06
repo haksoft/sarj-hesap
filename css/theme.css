@@ -13,6 +13,19 @@
   --glow-soft: 0 0 28px rgba(91, 140, 255, 0.18);
   --warn: #ffc14d;
   --danger: #ff5e7a;
+
+  /* Alan tonları (neon) */
+  --tone-km: #38bdf8;
+  --tone-money: #fbbf24;
+  --tone-current: #2dd4bf;
+  --tone-target: #a3e635;
+  --tone-time: #f472b6;
+  --tone-amps: #818cf8;
+  --tone-energy: #2ef2c8;
+  --tone-power: #60a5fa;
+  --tone-phase: #fb923c;
+  --tone-days: #c084fc;
+
   --pad: 1.25rem;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --font: "Manrope", sans-serif;
@@ -30,20 +43,11 @@ html, body {
 
 body {
   background:
-    radial-gradient(95% 60% at 0% -8%, rgba(46, 242, 200, 0.26), transparent 55%),
-    radial-gradient(80% 50% at 100% 0%, rgba(91, 140, 255, 0.2), transparent 52%),
-    radial-gradient(70% 45% at 70% 100%, rgba(255, 94, 200, 0.1), transparent 55%),
+    radial-gradient(95% 60% at 0% -8%, rgba(46, 242, 200, 0.18), transparent 55%),
+    radial-gradient(80% 50% at 100% 0%, rgba(91, 140, 255, 0.14), transparent 52%),
+    radial-gradient(70% 45% at 70% 100%, rgba(251, 191, 36, 0.07), transparent 55%),
     linear-gradient(180deg, #0b1730 0%, var(--bg-deep) 58%);
   background-attachment: fixed;
-}
-
-@keyframes neonPulse {
-  0%, 100% {
-    box-shadow: 0 0 0 1px rgba(46, 242, 200, 0.28), 0 0 14px rgba(46, 242, 200, 0.16);
-  }
-  50% {
-    box-shadow: 0 0 0 1px rgba(46, 242, 200, 0.45), 0 0 26px rgba(46, 242, 200, 0.32), 0 0 40px rgba(91, 140, 255, 0.12);
-  }
 }
 
 @keyframes brandGlow {
@@ -51,8 +55,93 @@ body {
   50% { filter: drop-shadow(0 0 10px rgba(46, 242, 200, 0.85)); }
 }
 
+/* Semantik ton yardımcıları */
+.tone-km { --tone: var(--tone-km); --tone-rgb: 56, 189, 248; }
+.tone-money { --tone: var(--tone-money); --tone-rgb: 251, 191, 36; }
+.tone-current { --tone: var(--tone-current); --tone-rgb: 45, 212, 191; }
+.tone-target { --tone: var(--tone-target); --tone-rgb: 163, 230, 53; }
+.tone-time { --tone: var(--tone-time); --tone-rgb: 244, 114, 182; }
+.tone-amps { --tone: var(--tone-amps); --tone-rgb: 129, 140, 248; }
+.tone-energy { --tone: var(--tone-energy); --tone-rgb: 46, 242, 200; }
+.tone-power { --tone: var(--tone-power); --tone-rgb: 96, 165, 250; }
+.tone-phase { --tone: var(--tone-phase); --tone-rgb: 251, 146, 60; }
+.tone-days { --tone: var(--tone-days); --tone-rgb: 192, 132, 252; }
+
+.tone-text { color: var(--tone) !important; }
+.tone-label { color: var(--tone); font-weight: 600; }
+.tone-value {
+  color: var(--tone) !important;
+  text-shadow: 0 0 12px rgba(var(--tone-rgb), 0.4);
+}
+
+.tone-chip {
+  background: rgba(var(--tone-rgb), 0.14) !important;
+  box-shadow: inset 0 0 12px rgba(var(--tone-rgb), 0.1);
+}
+.tone-chip span { color: var(--tone) !important; font-weight: 600; }
+.tone-chip strong {
+  color: var(--tone) !important;
+  text-shadow: 0 0 12px rgba(var(--tone-rgb), 0.4);
+}
+
+.tone-field > span:first-child,
+.tone-field .tone-label {
+  color: var(--tone);
+  font-weight: 600;
+}
+
+.range-block.tone-current,
+.range-block.tone-target,
+.range-block.tone-time,
+.range-block.tone-amps {
+  --thumb: var(--tone);
+}
+.range-block[class*="tone-"] .range-block__top span {
+  color: var(--tone);
+  font-weight: 600;
+}
+.range-block[class*="tone-"] .range-block__top strong {
+  color: var(--tone);
+  text-shadow: 0 0 10px rgba(var(--tone-rgb), 0.35);
+}
+.range-block[class*="tone-"] input[type="range"]::-webkit-slider-runnable-track {
+  background: rgba(var(--tone-rgb), 0.28);
+}
+.range-block[class*="tone-"] input[type="range"]::-moz-range-track {
+  background: rgba(var(--tone-rgb), 0.28);
+}
+.range-block[class*="tone-"] input[type="range"]::-webkit-slider-thumb {
+  background: var(--tone);
+  box-shadow: 0 0 0 3px rgba(var(--tone-rgb), 0.28), 0 0 14px rgba(var(--tone-rgb), 0.5);
+}
+.range-block[class*="tone-"] input[type="range"]::-moz-range-thumb {
+  background: var(--tone);
+  box-shadow: 0 0 14px rgba(var(--tone-rgb), 0.5);
+}
+
+.inline-field.tone-km > span {
+  color: var(--tone-km);
+  font-weight: 600;
+}
+.inline-field.tone-km input {
+  border-color: rgba(56, 189, 248, 0.35);
+}
+.inline-field.tone-km input:focus {
+  border-color: rgba(56, 189, 248, 0.7);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18), 0 0 14px rgba(56, 189, 248, 0.2);
+}
+
+.tot-money { color: var(--tone-money) !important; }
+.tot-energy { color: var(--tone-energy) !important; }
+
+.tone-phase .segment button[aria-pressed="true"] {
+  background: rgba(251, 146, 60, 0.22);
+  border-color: rgba(251, 146, 60, 0.45);
+  color: var(--tone-phase);
+  box-shadow: 0 0 14px rgba(251, 146, 60, 0.25);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .result,
   .brand__mark {
     animation: none !important;
   }

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/theme.css?v=1.1.7" />
+  <link rel="stylesheet" href="css/theme.css?v=1.1.8" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     .app {
@@ -126,13 +126,11 @@
     .icon-btn__badge.is-hidden { display: none; }
     .result {
       padding: 0.65rem 0.75rem;
-      border: 1px solid rgba(46, 242, 200, 0.32);
+      border: 1px solid rgba(46, 242, 200, 0.28);
       border-radius: 14px;
-      background:
-        linear-gradient(145deg, rgba(46, 242, 200, 0.14), rgba(91, 140, 255, 0.08) 55%, rgba(255, 94, 200, 0.05));
+      background: rgba(12, 26, 46, 0.72);
       display: grid;
       gap: 0.35rem;
-      animation: neonPulse 4.5s ease-in-out infinite;
     }
     .result__row {
       display: flex;
@@ -149,16 +147,17 @@
       white-space: nowrap;
     }
     .result__label { color: var(--muted); font-size: 0.92rem; font-weight: 500; }
+    .result__amp[class*="tone-"] .result__label { color: var(--tone); font-weight: 600; }
     .result__value {
       font-family: var(--display);
       font-size: 1.55rem;
       letter-spacing: -0.04em;
       line-height: 1;
-      color: var(--accent);
+      color: var(--tone, var(--accent));
       display: inline-flex;
       align-items: baseline;
       gap: 0.15rem;
-      text-shadow: 0 0 14px rgba(46, 242, 200, 0.4);
+      text-shadow: 0 0 14px rgba(var(--tone-rgb, 46, 242, 200), 0.4);
     }
     .result__value small {
       font-size: 0.95rem;
@@ -195,18 +194,14 @@
       font-size: 0.95rem;
       margin-top: 0.05rem;
     }
-    .result__meta .is-cost {
-      background: linear-gradient(160deg, rgba(46, 242, 200, 0.22), rgba(91, 140, 255, 0.14));
-      box-shadow: inset 0 0 12px rgba(46, 242, 200, 0.12);
-    }
-    .result__meta .is-cost span { color: var(--accent); font-weight: 600; }
-    .result__meta .is-cost strong {
+    .result__meta .tone-chip strong {
       font-family: var(--display);
-      font-size: 1.22rem;
+      font-size: 1.05rem;
       letter-spacing: -0.03em;
-      color: var(--accent);
       line-height: 1.05;
-      text-shadow: 0 0 12px rgba(46, 242, 200, 0.45);
+    }
+    .result__meta .tone-money strong {
+      font-size: 1.22rem;
     }
     .result__totals {
       display: flex;
@@ -224,9 +219,6 @@
       color: var(--ink);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-    }
-    .result__totals .tot-cost {
-      color: var(--accent);
     }
     .hint {
       margin: 0;
@@ -378,8 +370,8 @@
       margin-top: -12px;
       border-radius: 50%;
       border: 3px solid #041820;
-      background: linear-gradient(145deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 0 3px rgba(46, 242, 200, 0.28), 0 0 14px rgba(46, 242, 200, 0.45);
+      background: var(--thumb, var(--accent));
+      box-shadow: 0 0 0 3px rgba(46, 242, 200, 0.28), 0 0 14px rgba(46, 242, 200, 0.35);
     }
     input[type="range"]::-moz-range-track {
       height: 10px;
@@ -391,8 +383,8 @@
       height: 34px;
       border: 3px solid #041820;
       border-radius: 50%;
-      background: linear-gradient(145deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 14px rgba(46, 242, 200, 0.45);
+      background: var(--thumb, var(--accent));
+      box-shadow: 0 0 14px rgba(46, 242, 200, 0.35);
     }
     .setup { display: none; gap: 0.5rem; }
     .setup.is-open { display: grid; }
@@ -465,7 +457,7 @@
 
     <section class="result calc is-hidden" id="resultSection" aria-live="polite">
       <div class="result__row">
-        <div class="result__amp">
+        <div class="result__amp tone-amps">
           <span class="result__label" data-i18n="chargeSetup">Şarj ayarı</span>
           <div class="result__value">
             <span id="ampValue">—</span>
@@ -473,15 +465,15 @@
           </div>
         </div>
         <div class="result__meta">
-          <div><span>kWh</span><strong id="energyValue">—</strong></div>
-          <div><span>kW</span><strong id="powerValue">—</strong></div>
-          <div><span data-i18n="duration">Süre</span><strong id="timeValue">—</strong></div>
-          <div class="is-cost"><span>≈₺</span><strong id="costValue">—</strong></div>
+          <div class="tone-energy tone-chip"><span>kWh</span><strong id="energyValue">—</strong></div>
+          <div class="tone-power tone-chip"><span>kW</span><strong id="powerValue">—</strong></div>
+          <div class="tone-time tone-chip"><span data-i18n="duration">Süre</span><strong id="timeValue">—</strong></div>
+          <div class="tone-money tone-chip"><span>≈₺</span><strong id="costValue">—</strong></div>
         </div>
       </div>
       <div class="result__totals" id="vehicleTotals" aria-live="polite">
-        <span><span data-i18n="total">Toplam</span> <b id="totalEnergyValue">0</b> kWh</span>
-        <span class="tot-cost">≈<b id="totalCostValue">0</b> ₺</span>
+        <span class="tot-energy"><span data-i18n="total">Toplam</span> <b id="totalEnergyValue">0</b> kWh</span>
+        <span class="tot-money">≈<b id="totalCostValue">0</b> ₺</span>
       </div>
       <p class="hint" id="hintBox"></p>
     </section>
@@ -501,7 +493,7 @@
           <button type="button" class="btn btn-ghost" id="editVehicleBtn" data-i18n="edit">Düzenle</button>
           <button type="button" class="btn btn-primary" id="addVehicleBtn">+</button>
         </div>
-        <div class="inline-field">
+        <div class="inline-field tone-km">
           <span data-i18n="odometer">Kilometre</span>
           <input type="text" id="odometerKm" name="odometerKm" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="Opsiyonel · örn. 45230" />
         </div>
@@ -528,15 +520,15 @@
 
     <section class="panel calc is-hidden" id="calcSection">
       <div class="form-grid">
-        <div>
-          <label style="margin-bottom:0.25rem" data-i18n="phase">Faz</label>
+        <div class="tone-phase">
+          <label class="tone-label" style="margin-bottom:0.25rem" data-i18n="phase">Faz</label>
           <div class="segment" role="group" data-i18n-aria="phaseSelect" aria-label="Faz seçimi">
             <button type="button" id="phase1" aria-pressed="true" data-i18n="singlePhase">Monofaze</button>
             <button type="button" id="phase3" aria-pressed="false" data-i18n="threePhase">Trifaze</button>
           </div>
         </div>
 
-        <div class="range-block">
+        <div class="range-block tone-current">
           <div class="range-block__top">
             <span data-i18n="currentSoc">Mevcut</span>
             <strong id="currentLabel">20%</strong>
@@ -544,7 +536,7 @@
           <input type="range" id="currentSoc" min="0" max="100" value="20" />
         </div>
 
-        <div class="range-block">
+        <div class="range-block tone-target">
           <div class="range-block__top">
             <span data-i18n="targetSoc">Hedef</span>
             <strong id="targetLabel">100%</strong>
@@ -552,7 +544,7 @@
           <input type="range" id="targetSoc" min="1" max="100" value="100" />
         </div>
 
-        <div class="range-block">
+        <div class="range-block tone-time">
           <div class="range-block__top">
             <span data-i18n="duration">Süre</span>
             <strong id="durationLabel">8 sa</strong>
@@ -560,7 +552,7 @@
           <input type="range" id="durationSlider" min="15" max="720" step="15" value="480" />
         </div>
 
-        <div class="range-block">
+        <div class="range-block tone-amps">
           <div class="range-block__top">
             <span data-i18n="amps">Amper</span>
             <strong id="ampLabel">16 A</strong>
@@ -573,10 +565,10 @@
     </section>
   </div>
 
-  <script src="js/api.js?v=1.1.7"></script>
-  <script src="js/i18n.js?v=1.1.7"></script>
-  <script src="js/ui.js?v=1.1.7"></script>
-  <script src="js/site.js?v=1.1.7"></script>
+  <script src="js/api.js?v=1.1.8"></script>
+  <script src="js/i18n.js?v=1.1.8"></script>
+  <script src="js/ui.js?v=1.1.8"></script>
+  <script src="js/site.js?v=1.1.8"></script>
   <script>
     const V_SINGLE = 230;
     const V_THREE = 400;
@@ -725,11 +717,11 @@
       els.chargeBtn.textContent = loggedIn ? tr("charge") : tr("chargeLogin");
       if (!loggedIn) {
         els.vehicleTotals.innerHTML =
-          `<span>${tr("guestMode")}</span><span class="tot-cost">${tr("noRecords")}</span>`;
+          `<span>${tr("guestMode")}</span><span class="tot-money">${tr("noRecords")}</span>`;
       } else {
         els.vehicleTotals.innerHTML =
-          `<span><span data-i18n="total">${tr("total")}</span> <b id="totalEnergyValue">0</b> kWh</span>` +
-          `<span class="tot-cost">≈<b id="totalCostValue">0</b> ₺</span>`;
+          `<span class="tot-energy"><span data-i18n="total">${tr("total")}</span> <b id="totalEnergyValue">0</b> kWh</span>` +
+          `<span class="tot-money">≈<b id="totalCostValue">0</b> ₺</span>`;
         els.totalEnergyValue = document.getElementById("totalEnergyValue");
         els.totalCostValue = document.getElementById("totalCostValue");
       }

@@ -2,6 +2,11 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.1.8 — 2026-12-07
+
+- Alan bazlı renkler: km (mavi), ₺ (amber), mevcut/hedef/süre/amper ayrı neon tonları
+- Geçmiş özeti ve hesap sonuç çipleri aynı semantik palete bağlandı
+
 ## 1.1.7 — 2026-12-07
 
 - Neon tema canlandırması (cyan / elektrik mavi / magenta glow)
