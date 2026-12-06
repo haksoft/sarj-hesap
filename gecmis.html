@@ -120,12 +120,12 @@
       font-weight: 600;
     }
     .result {
-      padding: 0.55rem 0.7rem;
+      padding: 0.75rem 0.8rem 0.85rem;
       border: 1px solid rgba(46, 196, 182, 0.28);
       border-radius: 14px;
       background: rgba(46, 196, 182, 0.08);
       display: grid;
-      gap: 0.35rem;
+      gap: 0.5rem;
     }
     .result__row {
       display: flex;
@@ -198,12 +198,51 @@
       color: var(--accent);
       line-height: 1.05;
     }
+    .result__mid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.3rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-align: center;
+    }
+    .result__mid > div {
+      min-width: 0;
+      padding: 0.4rem 0.25rem;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+    }
+    .result__mid span,
+    .result__mid strong {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .result__mid strong {
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin-top: 0.12rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .result__mid .is-cost {
+      background: rgba(46, 196, 182, 0.14);
+    }
+    .result__mid .is-cost span { color: var(--accent); font-weight: 600; }
+    .result__mid .is-cost strong {
+      font-family: var(--display);
+      font-size: 1.12rem;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+    }
     .result__totals {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      padding: 0.28rem 0.4rem;
+      padding: 0.35rem 0.45rem;
       border-radius: 8px;
       background: rgba(0, 0, 0, 0.18);
       color: var(--muted);
@@ -350,6 +389,20 @@
           <div class="is-cost"><span>≈₺</span><strong id="sumCost">0</strong></div>
         </div>
       </div>
+      <div class="result__mid" id="sumMid">
+        <div>
+          <span data-i18n="distance">Mesafe</span>
+          <strong id="sumDistance">—</strong>
+        </div>
+        <div class="is-cost">
+          <span data-i18n="costPer100">₺/100km</span>
+          <strong id="sumCostPer100">—</strong>
+        </div>
+        <div class="is-cost">
+          <span data-i18n="kwhPer100">kWh/100km</span>
+          <strong id="sumKwhPer100">—</strong>
+        </div>
+      </div>
       <div class="result__totals" id="sumNote">
         <span data-i18n="noKm">Km bilgisi yok</span>
         <span class="tot-cost">—</span>
@@ -372,10 +425,10 @@
     </div>
   </div>
 
-  <script src="js/api.js?v=1.1.5"></script>
-  <script src="js/i18n.js?v=1.1.5"></script>
-  <script src="js/ui.js?v=1.1.5"></script>
-  <script src="js/site.js?v=1.1.5"></script>
+  <script src="js/api.js?v=1.1.6"></script>
+  <script src="js/i18n.js?v=1.1.6"></script>
+  <script src="js/ui.js?v=1.1.6"></script>
+  <script src="js/site.js?v=1.1.6"></script>
   <script>
     if (!SarjApi.requireAuth("giris")) throw new Error("auth");
 
@@ -390,6 +443,9 @@
       sumAvgEnergy: document.getElementById("sumAvgEnergy"),
       sumCount: document.getElementById("sumCount"),
       sumCost: document.getElementById("sumCost"),
+      sumDistance: document.getElementById("sumDistance"),
+      sumCostPer100: document.getElementById("sumCostPer100"),
+      sumKwhPer100: document.getElementById("sumKwhPer100"),
       sumNote: document.getElementById("sumNote"),
       listCap: document.getElementById("listCap"),
       clearBtn: document.getElementById("clearBtn"),
@@ -460,6 +516,7 @@
       let lastKm = null;
       let avgKm = null;
       let kwhPer100 = null;
+      let costPer100 = null;
       if (kmPoints.length) {
         lastKm = kmPoints[kmPoints.length - 1].km;
         if (kmPoints.length >= 2) {
@@ -467,8 +524,9 @@
           kmSpan = lastKm - firstKm;
           if (kmSpan > 0) {
             avgKm = days > 0 ? kmSpan / days : null;
-            // kWh/100km: harcanan enerji (son dolum hariç) / alınan mesafe
+            // Son dolum hariç harcanan enerji / maliyet üzerinden 100 km
             kwhPer100 = (totalEnergy / kmSpan) * 100;
+            costPer100 = (totalCost / kmSpan) * 100;
           }
         }
       }
@@ -480,18 +538,21 @@
       els.sumCost.textContent = formatNum(totalCost, totalCost >= 100 ? 0 : 1);
 
       if (kmSpan != null && kmSpan > 0) {
-        const left = [
-          `${tr("distance")} <b>${formatNum(kmSpan, 0)}</b> km`,
-          `${tr("lastShort")} <b>${formatNum(lastKm, 0)}</b>`,
-        ];
-        if (avgKm != null) left.push(`${tr("avgShort")} <b>${formatNum(avgKm, 0)}</b>/${tr("days")}`);
-        const right = kwhPer100 != null
-          ? `≈<b>${formatNum(kwhPer100, 1)}</b> kWh/100km`
-          : "—";
-        els.sumNote.innerHTML = `<span>${left.join(" · ")}</span><span class="tot-cost">${right}</span>`;
+        els.sumDistance.textContent = `${formatNum(kmSpan, 0)} km`;
+        els.sumCostPer100.textContent = formatNum(costPer100, costPer100 >= 100 ? 0 : 1);
+        els.sumKwhPer100.textContent = formatNum(kwhPer100, 1);
+        const bits = [`${tr("lastKm")} <b>${formatNum(lastKm, 0)}</b>`];
+        if (avgKm != null) bits.push(`${tr("avgShort")} <b>${formatNum(avgKm, 0)}</b>/${tr("days")}`);
+        els.sumNote.innerHTML = `<span>${bits.join(" · ")}</span>`;
       } else if (lastKm != null) {
+        els.sumDistance.textContent = "—";
+        els.sumCostPer100.textContent = "—";
+        els.sumKwhPer100.textContent = "—";
         els.sumNote.innerHTML = `<span>${tr("lastKm")} <b>${formatNum(lastKm, 0)}</b></span><span class="tot-cost">${tr("needTwo")}</span>`;
       } else {
+        els.sumDistance.textContent = "—";
+        els.sumCostPer100.textContent = "—";
+        els.sumKwhPer100.textContent = "—";
         els.sumNote.innerHTML = `<span>${tr("noKm")}</span><span class="tot-cost">—</span>`;
       }
     }

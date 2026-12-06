@@ -142,7 +142,7 @@
     } catch {
       /* ignore */
     }
-    return { version: "1.1.5", released: "" };
+    return { version: "1.1.6", released: "" };
   }
 
   async function fetchChallenge(action) {

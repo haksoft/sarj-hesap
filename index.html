@@ -513,7 +513,7 @@
         </div>
         <div class="inline-field">
           <span data-i18n="odometer">Kilometre</span>
-          <input type="text" id="odometerKm" name="odometerKm" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" data-i18n-placeholder="odometerPh" placeholder="Opsiyonel · örn. 45230" />
+          <input type="text" id="odometerKm" name="odometerKm" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="Opsiyonel · örn. 45230" />
         </div>
       </div>
 
@@ -583,10 +583,10 @@
     </section>
   </div>
 
-  <script src="js/api.js?v=1.1.5"></script>
-  <script src="js/i18n.js?v=1.1.5"></script>
-  <script src="js/ui.js?v=1.1.5"></script>
-  <script src="js/site.js?v=1.1.5"></script>
+  <script src="js/api.js?v=1.1.6"></script>
+  <script src="js/i18n.js?v=1.1.6"></script>
+  <script src="js/ui.js?v=1.1.6"></script>
+  <script src="js/site.js?v=1.1.6"></script>
   <script>
     const V_SINGLE = 230;
     const V_THREE = 400;
@@ -968,10 +968,25 @@
       els.totalCostValue.textContent = formatNum(c, c >= 100 ? 0 : 1);
     }
 
+    function setOdometerPlaceholder(lastKm) {
+      if (!els.odometerKm) return;
+      if (Number.isFinite(lastKm) && lastKm >= 0) {
+        els.odometerKm.placeholder = tr("odometerLastPh", { km: formatNum(lastKm, 0) });
+        els.odometerKm.dataset.lastKm = String(Math.round(lastKm));
+      } else {
+        els.odometerKm.placeholder = tr("odometerPh");
+        delete els.odometerKm.dataset.lastKm;
+      }
+    }
+
     async function loadVehicleTotals() {
-      if (!loggedIn) return;
+      if (!loggedIn) {
+        setOdometerPlaceholder(null);
+        return;
+      }
       if (!vehicle) {
         renderTotals(0, 0);
+        setOdometerPlaceholder(null);
         return;
       }
       const req = ++totalsReq;
@@ -982,18 +997,28 @@
         const energy = list.reduce((sum, row) => sum + (Number(row.energy) || 0), 0);
         const cost = list.reduce((sum, row) => sum + (Number(row.cost) || 0), 0);
         renderTotals(energy, cost);
+        let lastKm = null;
+        for (const row of list) {
+          const km = Number(row.km);
+          if (!Number.isFinite(km) || km < 0) continue;
+          if (lastKm == null || km > lastKm) lastKm = km;
+        }
+        setOdometerPlaceholder(lastKm);
       } catch (err) {
         if (err.status === 401) return;
         if (req !== totalsReq) return;
         renderTotals(0, 0);
+        setOdometerPlaceholder(null);
       }
     }
 
     function selectVehicle(id) {
       vehicle = vehicles.find((v) => v.id === id) || vehicles[0] || null;
+      els.odometerKm.value = "";
       if (!vehicle) {
         if (loggedIn) SarjApi.setSelectedVehicleId(null);
         renderTotals(0, 0);
+        setOdometerPlaceholder(null);
         renderShell();
         return;
       }
@@ -1274,6 +1299,7 @@
         }
 
         els.currentSoc.value = String(target);
+        els.odometerKm.value = "";
         syncAmpFromDuration();
         await loadVehicleTotals();
         SarjUi.toast(tr("charged"), "ok");
@@ -1390,6 +1416,8 @@
 
     document.addEventListener("i18n:change", () => {
       updateAuthChrome();
+      const last = Number(els.odometerKm.dataset.lastKm);
+      setOdometerPlaceholder(Number.isFinite(last) ? last : null);
       if (loggedIn && vehicle) loadVehicleTotals();
       updateLabels();
       if (vehicle) updateResult(null);

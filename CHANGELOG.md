@@ -2,6 +2,11 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.1.6 — 2026-12-07
+
+- Km alanında aracın son km’si placeholder
+- Geçmiş özetinde mesafe + ₺/100km + kWh/100km satırı
+
 ## 1.1.5 — 2026-12-07
 
 - Geçmiş özeti: son dolum tüketim hesabına dahil edilmez (henüz harcanmamış)
