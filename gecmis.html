@@ -55,15 +55,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.6rem;
+      gap: 0.45rem;
+      min-width: 0;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.45rem;
       text-decoration: none;
       color: inherit;
       min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
     }
     .brand__mark {
       width: 1.45rem;
@@ -78,19 +81,22 @@
       font-size: 1.18rem;
       letter-spacing: -0.04em;
       line-height: 1.1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 0.35rem;
-      flex-shrink: 0;
+      gap: 0.28rem;
+      flex: 0 0 auto;
     }
     .icon-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 2.4rem;
-      height: 2.4rem;
+      width: 2.25rem;
+      height: 2.25rem;
       flex-shrink: 0;
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -100,7 +106,7 @@
       padding: 0;
       text-decoration: none;
     }
-    .icon-btn svg { width: 1.2rem; height: 1.2rem; display: block; }
+    .icon-btn svg { width: 1.15rem; height: 1.15rem; display: block; }
     .list-cap {
       color: var(--muted);
       font-size: 0.9rem;

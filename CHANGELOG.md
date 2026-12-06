@@ -2,6 +2,11 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.1.1 — 2026-12-06
+
+- Üst bar taşması düzeltildi (ikonlar + dil seçici)
+- Dil seçici tek tuş (TR ↔ EN)
+
 ## 1.1.0 — 2026-12-06
 
 - İngilizce dil desteği (TR / EN)

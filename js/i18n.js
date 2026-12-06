@@ -335,9 +335,7 @@
     document.documentElement.lang = lang;
     const titleEl = document.querySelector("title[data-i18n]");
     if (titleEl) document.title = t(titleEl.getAttribute("data-i18n"));
-    document.querySelectorAll(".lang-switch [data-lang]").forEach((btn) => {
-      btn.setAttribute("aria-pressed", btn.getAttribute("data-lang") === lang ? "true" : "false");
-    });
+    syncSwitcher();
   }
 
   function setLang(next) {
@@ -352,22 +350,25 @@
     document.dispatchEvent(new CustomEvent("i18n:change", { detail: { lang } }));
   }
 
+  function syncSwitcher() {
+    document.querySelectorAll(".lang-switch [data-lang-toggle]").forEach((btn) => {
+      btn.textContent = lang.toUpperCase();
+      btn.setAttribute("aria-label", lang === "tr" ? "Türkçe · English" : "English · Türkçe");
+      btn.title = lang === "tr" ? "English" : "Türkçe";
+    });
+  }
+
   function mountSwitcher(host) {
     if (!host || host.querySelector(".lang-switch")) return;
     const wrap = document.createElement("div");
     wrap.className = "lang-switch";
-    wrap.setAttribute("role", "group");
-    wrap.setAttribute("aria-label", "Language");
-    wrap.innerHTML =
-      '<button type="button" data-lang="tr">TR</button>' +
-      '<button type="button" data-lang="en">EN</button>';
+    wrap.innerHTML = '<button type="button" data-lang-toggle>' + lang.toUpperCase() + "</button>";
     wrap.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-lang]");
-      if (!btn) return;
-      setLang(btn.getAttribute("data-lang"));
+      if (!e.target.closest("[data-lang-toggle]")) return;
+      setLang(lang === "tr" ? "en" : "tr");
     });
     host.appendChild(wrap);
-    apply(wrap);
+    syncSwitcher();
   }
 
   function injectCss() {
@@ -377,30 +378,26 @@
     style.textContent = `
       .lang-switch {
         display: inline-flex;
-        align-items: stretch;
-        border: 1px solid rgba(232, 238, 247, 0.12);
-        border-radius: 10px;
-        overflow: hidden;
-        background: rgba(255, 255, 255, 0.04);
         flex-shrink: 0;
       }
       .lang-switch button {
         appearance: none;
-        border: 0;
-        background: transparent;
-        color: #8fa3bc;
-        font: inherit;
-        font-size: 0.78rem;
-        font-weight: 800;
-        letter-spacing: 0.02em;
-        padding: 0 0.55rem;
-        min-width: 2rem;
-        height: 2.4rem;
-        cursor: pointer;
-      }
-      .lang-switch button[aria-pressed="true"] {
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        padding: 0;
+        border: 1px solid rgba(232, 238, 247, 0.12);
+        border-radius: 10px;
         background: rgba(46, 196, 182, 0.18);
         color: #2ec4b6;
+        font: inherit;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        cursor: pointer;
       }
     `;
     document.head.appendChild(style);
