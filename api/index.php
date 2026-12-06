@@ -697,13 +697,22 @@ function handleChargeCreate(PDO $pdo, array $config): void
             ':user_id' => $user['id'],
         ]);
 
-        $count = (int) $pdo->query('SELECT COUNT(*) FROM charges')->fetchColumn();
-        if ($count > 2000) {
-            $pdo->exec(
+        // Eski kayıt budaması yalnızca bu kullanıcının geçmişine uygulanır.
+        $countStmt = $pdo->prepare('SELECT COUNT(*) FROM charges WHERE user_id = :user_id');
+        $countStmt->execute([':user_id' => $user['id']]);
+        $count = (int) $countStmt->fetchColumn();
+        $keep = 2000;
+        if ($count > $keep) {
+            $drop = $count - $keep;
+            $prune = $pdo->prepare(
                 'DELETE FROM charges WHERE id IN (
-                    SELECT id FROM charges ORDER BY at ASC LIMIT ' . ($count - 2000) . '
+                    SELECT id FROM charges
+                    WHERE user_id = :user_id
+                    ORDER BY at ASC
+                    LIMIT ' . $drop . '
                  )'
             );
+            $prune->execute([':user_id' => $user['id']]);
         }
 
         $pdo->commit();

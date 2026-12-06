@@ -2,6 +2,12 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.1.10 — 2026-12-07
+
+- Çoklu kullanıcı izolasyonu: şarj budaması kullanıcıya özel
+- Hesap değişiminde araç seçimi / sekme oturumu karışması giderildi
+- Geçmiş km özeti yalnızca tek araç seçiliyken hesaplanır
+
 ## 1.1.9 — 2026-12-07
 
 - Giriş / Çıkış üst barda metin yerine ikon

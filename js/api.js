@@ -16,18 +16,65 @@
     }
   }
 
+  /** JWT payload.sub — yalnızca istemci tercihi anahtarı için (doğrulama sunucuda). */
+  function tokenSub(token) {
+    try {
+      const parts = String(token || "").split(".");
+      if (parts.length !== 3) return null;
+      let b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      const pad = b64.length % 4;
+      if (pad) b64 += "=".repeat(4 - pad);
+      const payload = JSON.parse(atob(b64));
+      return payload && payload.sub != null ? String(payload.sub) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function selectedStorageKey(token) {
+    const sub = tokenSub(token !== undefined ? token : getToken());
+    return sub ? `${SELECTED_VEHICLE_KEY}:${sub}` : SELECTED_VEHICLE_KEY;
+  }
+
   function setToken(token) {
+    const prev = getToken();
     try {
       if (token) localStorage.setItem(TOKEN_KEY, token);
       else localStorage.removeItem(TOKEN_KEY);
     } catch {
       /* ignore */
     }
+    if ((token || "") !== (prev || "")) {
+      try {
+        // Eski global anahtar — hesaplar arası sızıntıyı kes
+        localStorage.removeItem(SELECTED_VEHICLE_KEY);
+      } catch {
+        /* ignore */
+      }
+      try {
+        global.dispatchEvent(
+          new CustomEvent("sarj:authchange", {
+            detail: { token: token || null, prev: prev || null },
+          })
+        );
+      } catch {
+        /* ignore */
+      }
+    }
   }
 
   function getSelectedVehicleId() {
     try {
-      return localStorage.getItem(SELECTED_VEHICLE_KEY);
+      const scopedKey = selectedStorageKey();
+      const scoped = localStorage.getItem(scopedKey);
+      if (scoped) return scoped;
+      const legacy = localStorage.getItem(SELECTED_VEHICLE_KEY);
+      if (legacy && tokenSub(getToken())) {
+        localStorage.setItem(scopedKey, legacy);
+        localStorage.removeItem(SELECTED_VEHICLE_KEY);
+        return legacy;
+      }
+      return legacy;
     } catch {
       return null;
     }
@@ -35,16 +82,17 @@
 
   function setSelectedVehicleId(id) {
     try {
-      if (id) localStorage.setItem(SELECTED_VEHICLE_KEY, id);
-      else localStorage.removeItem(SELECTED_VEHICLE_KEY);
+      const key = selectedStorageKey();
+      if (id) localStorage.setItem(key, id);
+      else localStorage.removeItem(key);
     } catch {
       /* ignore */
     }
   }
 
   function logout() {
-    setToken(null);
     setSelectedVehicleId(null);
+    setToken(null);
   }
 
   async function api(path, options = {}) {
@@ -94,10 +142,25 @@
     return `${apiBase()}/auth/google`;
   }
 
+  // Başka sekmede giriş/çıkış olursa bu sekme yenilensin
+  window.addEventListener("storage", (e) => {
+    if (e.key !== TOKEN_KEY) return;
+    try {
+      global.dispatchEvent(
+        new CustomEvent("sarj:authchange", {
+          detail: { token: e.newValue || null, prev: e.oldValue || null, crossTab: true },
+        })
+      );
+    } catch {
+      /* ignore */
+    }
+  });
+
   global.SarjApi = {
     TOKEN_KEY,
     getToken,
     setToken,
+    tokenSub,
     isLoggedIn,
     getSelectedVehicleId,
     setSelectedVehicleId,

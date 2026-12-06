@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/theme.css?v=1.1.9" />
+  <link rel="stylesheet" href="css/theme.css?v=1.1.10" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     .app {
@@ -405,10 +405,10 @@
     </div>
   </div>
 
-  <script src="js/api.js?v=1.1.9"></script>
-  <script src="js/i18n.js?v=1.1.9"></script>
-  <script src="js/ui.js?v=1.1.9"></script>
-  <script src="js/site.js?v=1.1.9"></script>
+  <script src="js/api.js?v=1.1.10"></script>
+  <script src="js/i18n.js?v=1.1.10"></script>
+  <script src="js/ui.js?v=1.1.10"></script>
+  <script src="js/site.js?v=1.1.10"></script>
   <script>
     if (!SarjApi.requireAuth("giris")) throw new Error("auth");
 
@@ -488,10 +488,16 @@
       }
       const avgEnergy = days > 0 ? totalEnergy / days : 0;
 
-      // Mesafe: ilk km → son km (son şarjın km’si dahil; o noktaya kadar yol alınmış).
-      const kmPoints = byTime
-        .map((row) => ({ at: row.at, km: Number(row.km) }))
-        .filter((row) => Number.isFinite(row.km) && row.km >= 0);
+      // Km metrikleri yalnızca tek araç için anlamlı (tüm araçlarda karışmasın).
+      const vehicleIds = new Set(
+        byTime.map((row) => row.vehicleId).filter((id) => id != null && id !== "")
+      );
+      const singleVehicle = vehicleIds.size === 1;
+      const kmPoints = singleVehicle
+        ? byTime
+            .map((row) => ({ at: row.at, km: Number(row.km) }))
+            .filter((row) => Number.isFinite(row.km) && row.km >= 0)
+        : [];
       let kmSpan = null;
       let lastKm = null;
       let avgKm = null;
@@ -517,7 +523,12 @@
       els.sumCount.textContent = String(list.length);
       els.sumCost.textContent = formatNum(totalCost, totalCost >= 100 ? 0 : 1);
 
-      if (kmSpan != null && kmSpan > 0) {
+      if (!singleVehicle && byTime.length) {
+        els.sumDistance.textContent = "—";
+        els.sumCostPer100.textContent = "—";
+        els.sumKwhPer100.textContent = "—";
+        els.sumNote.innerHTML = `<span>${tr("pickVehicleKm")}</span>`;
+      } else if (kmSpan != null && kmSpan > 0) {
         els.sumDistance.textContent = `${formatNum(kmSpan, 0)} km`;
         els.sumCostPer100.textContent = formatNum(costPer100, costPer100 >= 100 ? 0 : 1);
         els.sumKwhPer100.textContent = formatNum(kwhPer100, 1);
@@ -653,7 +664,32 @@
       loadVehicles().then(loadCharges).catch(() => {});
     });
 
-    Promise.all([loadVehicles(), loadCharges()]).catch((err) => {
+    window.addEventListener("sarj:authchange", () => {
+      location.reload();
+    });
+
+    async function showAccount() {
+      try {
+        const data = await SarjApi.api("/me");
+        const u = data.user || {};
+        const label = u.email || u.phone || u.name || "";
+        if (!label) return;
+        let el = document.getElementById("accountLabel");
+        if (!el) {
+          el = document.createElement("p");
+          el.id = "accountLabel";
+          el.className = "list-cap";
+          el.style.margin = "0 0 0.35rem";
+          const filterLabel = els.vehicleFilter.closest("label");
+          if (filterLabel) filterLabel.parentNode.insertBefore(el, filterLabel);
+        }
+        el.textContent = label;
+      } catch {
+        /* ignore */
+      }
+    }
+
+    Promise.all([showAccount(), loadVehicles(), loadCharges()]).catch((err) => {
       if (err.status === 401) location.href = "giris";
       else SarjUi.toast(err.message || tr("historyLoadFail"), "danger");
     });
