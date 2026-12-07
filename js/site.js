@@ -148,7 +148,7 @@
     } catch {
       /* ignore */
     }
-    return { version: "1.1.14", released: "" };
+    return { version: "1.2.0", released: "" };
   }
 
   function isOnHomePage() {

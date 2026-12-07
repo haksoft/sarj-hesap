@@ -2,6 +2,10 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.2.0 — 2026-12-08
+
+- Giriş sonrası üst menü tıklanınca sola genişler
+- Admin: kullanıcı listesi, aktif/pasif/engelle, sil
 ## 1.1.14 — 2026-12-07
 
 - Kilometre ve faz seçimi yüksekliği ikon satırıyla eşitlendi

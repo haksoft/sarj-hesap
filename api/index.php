@@ -89,6 +89,18 @@ function route(PDO $pdo, array $config, string $method, string $path): void
         handleAdminMessageDelete($pdo, $config, $m[1]);
     }
 
+    if ($method === 'GET' && $path === '/admin/users') {
+        handleAdminUsersList($pdo, $config);
+    }
+
+    if (preg_match('#^/admin/users/([a-f0-9]+)/status$#', $path, $m) && $method === 'POST') {
+        handleAdminUserStatus($pdo, $config, $m[1]);
+    }
+
+    if (preg_match('#^/admin/users/([a-f0-9]+)$#', $path, $m) && $method === 'DELETE') {
+        handleAdminUserDelete($pdo, $config, $m[1]);
+    }
+
     if ($method === 'GET' && $path === '/tariff') {
         $user = Auth::optionalUser($pdo, $config);
         $force = isset($_GET['refresh']) && (string) $_GET['refresh'] !== '0';
@@ -317,6 +329,13 @@ function handleGoogleCallback(PDO $pdo, array $config): void
     try {
         $profile = GoogleOAuth::exchangeCode($config, $code);
         $user = GoogleOAuth::upsertUser($pdo, $profile);
+        $status = Auth::statusOf($user);
+        if ($status === 'blocked') {
+            Http::redirect($frontend . '?error=' . urlencode('Hesabınız engellenmiş.'));
+        }
+        if ($status === 'passive') {
+            Http::redirect($frontend . '?error=' . urlencode('Hesabınız pasif durumda.'));
+        }
         $token = Auth::sign($user, $config);
         Http::redirect($frontend . '#token=' . rawurlencode($token));
     } catch (Throwable $e) {
@@ -393,14 +412,15 @@ function handleRegister(PDO $pdo, array $config): void
 
     $id = Database::newId();
     $stmt = $pdo->prepare(
-        'INSERT INTO users (id, email, phone, password_hash, created_at)
-         VALUES (:id, :email, :phone, :password_hash, :created_at)'
+        'INSERT INTO users (id, email, phone, password_hash, status, created_at)
+         VALUES (:id, :email, :phone, :password_hash, :status, :created_at)'
     );
     $stmt->execute([
         ':id' => $id,
         ':email' => $parsed['type'] === 'email' ? $parsed['value'] : null,
         ':phone' => $parsed['type'] === 'phone' ? $parsed['value'] : null,
         ':password_hash' => password_hash($password, PASSWORD_BCRYPT),
+        ':status' => 'active',
         ':created_at' => gmdate('c'),
     ]);
 
@@ -431,10 +451,102 @@ function handleLogin(PDO $pdo, array $config): void
         Http::json(['error' => 'Bilgiler hatalı.'], 401);
     }
 
+    $status = Auth::statusOf($user);
+    if ($status === 'blocked') {
+        Http::json(['error' => 'Hesabınız engellenmiş.', 'code' => 'BLOCKED'], 403);
+    }
+    if ($status === 'passive') {
+        Http::json(['error' => 'Hesabınız pasif durumda.', 'code' => 'PASSIVE'], 403);
+    }
+
     Http::json([
         'token' => Auth::sign($user, $config),
         'user' => Auth::publicUser($user, $pdo),
     ]);
+}
+
+/** @param array<string, mixed> $config */
+function handleAdminUsersList(PDO $pdo, array $config): void
+{
+    Auth::requireAdmin($pdo, $config);
+    $stmt = $pdo->query(
+        'SELECT u.*,
+                (SELECT COUNT(*) FROM vehicles v WHERE v.user_id = u.id) AS vehicle_count,
+                (SELECT COUNT(*) FROM charges c WHERE c.user_id = u.id) AS charge_count
+         FROM users u
+         ORDER BY u.created_at ASC, u.id ASC
+         LIMIT 500'
+    );
+    $rows = $stmt ? $stmt->fetchAll() : [];
+    $users = [];
+    foreach ($rows as $row) {
+        $pub = Auth::publicUser($row, $pdo);
+        $pub['vehicleCount'] = (int) ($row['vehicle_count'] ?? 0);
+        $pub['chargeCount'] = (int) ($row['charge_count'] ?? 0);
+        $pub['hasGoogle'] = !empty($row['google_id']);
+        $pub['hasPassword'] = !empty($row['password_hash']);
+        $users[] = $pub;
+    }
+    Http::json(['users' => $users]);
+}
+
+/** @param array<string, mixed> $config */
+function handleAdminUserStatus(PDO $pdo, array $config, string $userId): void
+{
+    $admin = Auth::requireAdmin($pdo, $config);
+    $body = Http::body();
+    $status = strtolower(trim((string) ($body['status'] ?? '')));
+    if (!in_array($status, ['active', 'passive', 'blocked'], true)) {
+        Http::json(['error' => 'Geçersiz durum. active / passive / blocked'], 400);
+    }
+
+    $target = Auth::findById($pdo, $userId);
+    if (!$target) {
+        Http::json(['error' => 'Kullanıcı bulunamadı.'], 404);
+    }
+    if (Auth::isFirstUser($pdo, $userId)) {
+        Http::json(['error' => 'Ana yönetici hesabı değiştirilemez.'], 403);
+    }
+    if ((string) $admin['id'] === (string) $userId && $status !== 'active') {
+        Http::json(['error' => 'Kendi hesabınızı pasif/engelli yapamazsınız.'], 403);
+    }
+
+    $stmt = $pdo->prepare('UPDATE users SET status = :status WHERE id = :id');
+    $stmt->execute([':status' => $status, ':id' => $userId]);
+    $fresh = Auth::findById($pdo, $userId);
+    Http::json(['user' => Auth::publicUser($fresh ?? $target, $pdo)]);
+}
+
+/** @param array<string, mixed> $config */
+function handleAdminUserDelete(PDO $pdo, array $config, string $userId): void
+{
+    $admin = Auth::requireAdmin($pdo, $config);
+    $target = Auth::findById($pdo, $userId);
+    if (!$target) {
+        Http::json(['error' => 'Kullanıcı bulunamadı.'], 404);
+    }
+    if (Auth::isFirstUser($pdo, $userId)) {
+        Http::json(['error' => 'Ana yönetici silinemez.'], 403);
+    }
+    if ((string) $admin['id'] === (string) $userId) {
+        Http::json(['error' => 'Kendi hesabınızı silemezsiniz.'], 403);
+    }
+
+    $pdo->beginTransaction();
+    try {
+        $delCharges = $pdo->prepare('DELETE FROM charges WHERE user_id = :user_id');
+        $delCharges->execute([':user_id' => $userId]);
+        $delVehicles = $pdo->prepare('DELETE FROM vehicles WHERE user_id = :user_id');
+        $delVehicles->execute([':user_id' => $userId]);
+        $delUser = $pdo->prepare('DELETE FROM users WHERE id = :id');
+        $delUser->execute([':id' => $userId]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+
+    Http::json(['ok' => true]);
 }
 
 /** @param array<string, mixed> $config */

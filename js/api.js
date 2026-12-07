@@ -115,6 +115,19 @@
       throw err;
     }
 
+    if (
+      res.status === 403 &&
+      data &&
+      (data.code === "BLOCKED" || data.code === "PASSIVE")
+    ) {
+      logout();
+      const err = new Error((data && data.error) || "Hesap kullanılamıyor.");
+      err.status = 403;
+      err.code = data.code;
+      err.payload = data;
+      throw err;
+    }
+
     if (!res.ok) {
       const err = new Error((data && data.error) || "İşlem başarısız.");
       err.status = res.status;

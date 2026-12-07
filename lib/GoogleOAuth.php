@@ -96,8 +96,8 @@ final class GoogleOAuth
 
         $id = Database::newId();
         $stmt = $pdo->prepare(
-            'INSERT INTO users (id, email, google_id, name, avatar_url, created_at)
-             VALUES (:id, :email, :google_id, :name, :avatar_url, :created_at)'
+            'INSERT INTO users (id, email, google_id, name, avatar_url, status, created_at)
+             VALUES (:id, :email, :google_id, :name, :avatar_url, :status, :created_at)'
         );
         $stmt->execute([
             ':id' => $id,
@@ -105,6 +105,7 @@ final class GoogleOAuth
             ':google_id' => $googleId,
             ':name' => $name !== '' ? $name : null,
             ':avatar_url' => $avatar !== '' ? $avatar : null,
+            ':status' => 'active',
             ':created_at' => gmdate('c'),
         ]);
 

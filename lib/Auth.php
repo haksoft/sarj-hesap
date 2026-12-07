@@ -19,16 +19,40 @@ final class Auth
             'pricePerKwh' => $price,
             'priceUpdatedAt' => $user['price_updated_at'] ?? null,
             'priceSource' => $user['price_source'] ?? null,
+            'status' => self::statusOf($user),
             'isAdmin' => $pdo ? self::isAdmin($pdo, $user) : false,
+            'createdAt' => $user['created_at'] ?? null,
         ];
+    }
+
+    public static function statusOf(array $user): string
+    {
+        $status = strtolower(trim((string) ($user['status'] ?? 'active')));
+        return in_array($status, ['active', 'passive', 'blocked'], true) ? $status : 'active';
+    }
+
+    public static function assertActive(array $user): void
+    {
+        $status = self::statusOf($user);
+        if ($status === 'blocked') {
+            Http::json(['error' => 'Hesabınız engellenmiş.', 'code' => 'BLOCKED'], 403);
+        }
+        if ($status === 'passive') {
+            Http::json(['error' => 'Hesabınız pasif durumda.', 'code' => 'PASSIVE'], 403);
+        }
+    }
+
+    public static function isFirstUser(PDO $pdo, string $userId): bool
+    {
+        $stmt = $pdo->query('SELECT id FROM users ORDER BY created_at ASC, id ASC LIMIT 1');
+        $firstId = $stmt ? $stmt->fetchColumn() : false;
+        return $firstId !== false && (string) $firstId === (string) $userId;
     }
 
     /** Sistemdeki ilk kayıtlı kullanıcı admin sayılır. */
     public static function isAdmin(PDO $pdo, array $user): bool
     {
-        $stmt = $pdo->query('SELECT id FROM users ORDER BY created_at ASC, id ASC LIMIT 1');
-        $firstId = $stmt ? $stmt->fetchColumn() : false;
-        return $firstId !== false && (string) $firstId === (string) ($user['id'] ?? '');
+        return self::isFirstUser($pdo, (string) ($user['id'] ?? ''));
     }
 
     /** @param array<string, mixed> $config */
@@ -113,6 +137,7 @@ final class Auth
         if (!$user) {
             Http::json(['error' => 'Oturum gerekli.'], 401);
         }
+        self::assertActive($user);
         return $user;
     }
 

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Şarj Hesap" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" href="apple-touch-icon.png" />
+  <title data-i18n="titleUsers">Kullanıcılar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/theme.css?v=1.2.0" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .app {
+      width: min(420px, 100%);
+      margin: 0 auto;
+      padding:
+        calc(1rem + env(safe-area-inset-top, 0px))
+        max(var(--pad), env(safe-area-inset-right, 0px))
+        calc(1.1rem + var(--safe-b))
+        max(var(--pad), env(safe-area-inset-left, 0px));
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.28rem;
+      flex: 0 0 auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+    .brand__mark {
+      width: 1.45rem;
+      height: 1.45rem;
+      flex-shrink: 0;
+      color: var(--accent);
+      display: block;
+      animation: brandGlow 3.2s ease-in-out infinite;
+    }
+    .brand h1 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.18rem;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      background: linear-gradient(110deg, #fff 20%, var(--accent) 55%, var(--accent-2) 90%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border: 1px solid rgba(46, 242, 200, 0.28);
+      border-radius: 10px;
+      background: linear-gradient(160deg, rgba(46, 242, 200, 0.12), rgba(91, 140, 255, 0.08));
+      color: var(--accent);
+      text-decoration: none;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(46, 242, 200, 0.12);
+    }
+    .icon-glyph {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .list-cap {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 0.45rem 0.65rem;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    .btn-ok {
+      background: rgba(46, 242, 200, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(46, 242, 200, 0.35);
+    }
+    .btn-warn {
+      background: rgba(251, 191, 36, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .btn-danger {
+      background: rgba(255, 107, 107, 0.16);
+      color: var(--danger);
+      border: 1px solid rgba(255, 107, 107, 0.35);
+    }
+    .list {
+      list-style: none;
+      display: grid;
+      gap: 0.55rem;
+    }
+    .user {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.75rem 0.85rem;
+      background: rgba(16, 32, 56, 0.55);
+      display: grid;
+      gap: 0.4rem;
+    }
+    .user.is-passive { opacity: 0.78; }
+    .user.is-blocked {
+      border-color: rgba(255, 94, 122, 0.45);
+      background: rgba(255, 94, 122, 0.08);
+    }
+    .user__top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: baseline;
+    }
+    .user__name {
+      font-weight: 800;
+      font-size: 1.02rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user__badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      padding: 0.18rem 0.4rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .user__badge.is-active {
+      color: #04201c;
+      background: linear-gradient(135deg, var(--accent), #5eead4);
+    }
+    .user__badge.is-passive {
+      color: #3b2a05;
+      background: #fbbf24;
+    }
+    .user__badge.is-blocked {
+      color: #fff;
+      background: var(--danger);
+    }
+    .user__meta {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.35;
+      display: grid;
+      gap: 0.15rem;
+    }
+    .user__meta b { color: var(--ink); font-weight: 700; }
+    .user__actions {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      margin-top: 0.1rem;
+    }
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 1.5rem 0.5rem;
+    }
+    .is-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <a class="brand" href="./" data-i18n-aria="home" aria-label="Ana sayfa">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M13.2 2.1 5.4 13.4c-.25.36 0 .86.44.86H11l-.9 7.4c-.08.7.82 1.1 1.26.56l7.8-11.3c.25-.36 0-.86-.44-.86H13.2l.9-7.4c.08-.7-.82-1.1-1.26-.56Z"/>
+        </svg>
+        <h1 data-i18n="usersTitle">Kullanıcılar</h1>
+      </a>
+      <div class="top-actions">
+        <a class="icon-btn" href="./" data-i18n-aria="home" data-i18n-title="back" aria-label="Ana sayfa" title="Geri">
+          <span class="icon-glyph" aria-hidden="true">‹</span>
+        </a>
+      </div>
+    </header>
+
+    <p class="list-cap" id="listCap" data-i18n="loading">Yükleniyor…</p>
+    <ul class="list" id="userList"></ul>
+    <p class="empty is-hidden" id="emptyState" data-i18n="noUsers">Henüz kullanıcı yok.</p>
+  </div>
+
+  <script src="js/api.js?v=1.2.0"></script>
+  <script src="js/i18n.js?v=1.2.0"></script>
+  <script src="js/ui.js?v=1.2.0"></script>
+  <script src="js/site.js?v=1.2.0"></script>
+  <script>
+    if (!SarjApi.requireAuth("giris")) throw new Error("auth");
+
+    const tr = (key, vars) => (window.I18n ? I18n.t(key, vars) : key);
+    const loc = () => (window.I18n && I18n.getLang() === "en" ? "en-GB" : "tr-TR");
+
+    const els = {
+      list: document.getElementById("userList"),
+      empty: document.getElementById("emptyState"),
+      listCap: document.getElementById("listCap"),
+    };
+
+    let meId = null;
+    let rows = [];
+
+    function statusLabel(status) {
+      if (status === "blocked") return tr("statusBlocked");
+      if (status === "passive") return tr("statusPassive");
+      return tr("statusActive");
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "—";
+      return d.toLocaleString(loc(), {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function render() {
+      els.listCap.textContent = tr("usersCount", { n: rows.length });
+      els.empty.classList.toggle("is-hidden", rows.length > 0);
+      els.list.innerHTML = "";
+
+      for (const u of rows) {
+        const li = document.createElement("li");
+        const status = u.status || "active";
+        li.className = "user" + (status === "passive" ? " is-passive" : "") + (status === "blocked" ? " is-blocked" : "");
+        const title = u.name || u.email || u.phone || u.id;
+        const contact = [u.email, u.phone].filter(Boolean).join(" · ") || "—";
+        const authBits = [];
+        if (u.hasGoogle) authBits.push("Gmail");
+        if (u.hasPassword) authBits.push(tr("password"));
+        const protectedUser = !!u.isAdmin;
+        const self = meId && u.id === meId;
+
+        li.innerHTML = `
+          <div class="user__top">
+            <div class="user__name">${title}</div>
+            <span class="user__badge is-${status}">${statusLabel(status)}</span>
+          </div>
+          <div class="user__meta">
+            <span>${contact}</span>
+            <span>${tr("vehicles")}: <b>${u.vehicleCount || 0}</b> · ${tr("records")}: <b>${u.chargeCount || 0}</b></span>
+            <span>${authBits.join(" · ") || "—"} · ${formatDate(u.createdAt)}</span>
+            ${protectedUser ? `<span><b>${tr("adminBadge")}</b></span>` : ""}
+          </div>
+          <div class="user__actions"></div>
+        `;
+
+        const actions = li.querySelector(".user__actions");
+        if (!protectedUser && !self) {
+          if (status !== "active") {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-ok";
+            btn.textContent = tr("setActive");
+            btn.addEventListener("click", () => setStatus(u.id, "active"));
+            actions.appendChild(btn);
+          }
+          if (status !== "passive") {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-warn";
+            btn.textContent = tr("setPassive");
+            btn.addEventListener("click", () => setStatus(u.id, "passive"));
+            actions.appendChild(btn);
+          }
+          if (status !== "blocked") {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-danger";
+            btn.textContent = tr("setBlocked");
+            btn.addEventListener("click", () => setStatus(u.id, "blocked"));
+            actions.appendChild(btn);
+          }
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn btn-ghost";
+          del.textContent = tr("delete");
+          del.addEventListener("click", () => removeUser(u));
+          actions.appendChild(del);
+        } else {
+          const note = document.createElement("span");
+          note.className = "list-cap";
+          note.textContent = protectedUser ? tr("adminProtected") : tr("selfProtected");
+          actions.appendChild(note);
+        }
+
+        els.list.appendChild(li);
+      }
+    }
+
+    async function setStatus(id, status) {
+      try {
+        await SarjApi.api(`/admin/users/${id}/status`, {
+          method: "POST",
+          body: JSON.stringify({ status }),
+        });
+        await load();
+        SarjUi.toast(tr("userUpdated"), "ok");
+      } catch (err) {
+        if (err.status === 401) return;
+        SarjUi.toast(err.message || tr("saveFail"), "danger");
+      }
+    }
+
+    async function removeUser(u) {
+      const label = u.email || u.phone || u.name || u.id;
+      const ok = await SarjUi.confirm(tr("delUserBody", { who: label }), {
+        title: tr("delUserTitle"),
+        tone: "danger",
+        confirmText: tr("delete"),
+        cancelText: tr("cancel"),
+      });
+      if (!ok) return;
+      try {
+        await SarjApi.api(`/admin/users/${u.id}`, { method: "DELETE" });
+        await load();
+        SarjUi.toast(tr("userDeleted"), "ok");
+      } catch (err) {
+        if (err.status === 401) return;
+        SarjUi.toast(err.message || tr("deleteFail"), "danger");
+      }
+    }
+
+    async function load() {
+      const me = await SarjApi.api("/me");
+      if (!me.user || !me.user.isAdmin) {
+        els.listCap.textContent = tr("adminOnly");
+        els.empty.classList.remove("is-hidden");
+        els.empty.textContent = tr("adminOnly");
+        return;
+      }
+      meId = me.user.id;
+      const data = await SarjApi.api("/admin/users");
+      rows = data.users || [];
+      render();
+    }
+
+    document.addEventListener("i18n:change", () => {
+      if (rows.length) render();
+    });
+
+    window.addEventListener("sarj:authchange", () => location.reload());
+
+    load().catch((err) => {
+      if (err.status === 401) location.href = "giris";
+      else SarjUi.toast(err.message || tr("loadFail"), "danger");
+    });
+  </script>
+</body>
+</html>

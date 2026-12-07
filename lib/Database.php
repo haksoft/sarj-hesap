@@ -73,6 +73,12 @@ SQL);
         self::ensureColumn($pdo, 'users', 'price_per_kwh', 'REAL DEFAULT 3.5');
         self::ensureColumn($pdo, 'users', 'price_updated_at', 'TEXT');
         self::ensureColumn($pdo, 'users', 'price_source', 'TEXT');
+        self::ensureColumn($pdo, 'users', 'status', "TEXT NOT NULL DEFAULT 'active'");
+        $pdo->exec(
+            "UPDATE users
+             SET status = 'active'
+             WHERE status IS NULL OR TRIM(status) = ''"
+        );
 
         // Mevcut kullanıcılar: ilk araç fiyatından doldur
         $pdo->exec(
