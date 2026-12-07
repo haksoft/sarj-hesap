@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/theme.css?v=1.2.0" />
+  <link rel="stylesheet" href="css/theme.css?v=1.2.1" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     .app {
@@ -35,12 +35,6 @@
       justify-content: space-between;
       gap: 0.45rem;
       min-width: 0;
-    }
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.28rem;
-      flex: 0 0 auto;
     }
     .brand {
       display: flex;
@@ -211,11 +205,7 @@
         </svg>
         <h1 data-i18n="usersTitle">Kullanıcılar</h1>
       </a>
-      <div class="top-actions">
-        <a class="icon-btn" href="./" data-i18n-aria="home" data-i18n-title="back" aria-label="Ana sayfa" title="Geri">
-          <span class="icon-glyph" aria-hidden="true">‹</span>
-        </a>
-      </div>
+      <div class="top-actions"></div>
     </header>
 
     <p class="list-cap" id="listCap" data-i18n="loading">Yükleniyor…</p>
@@ -223,10 +213,10 @@
     <p class="empty is-hidden" id="emptyState" data-i18n="noUsers">Henüz kullanıcı yok.</p>
   </div>
 
-  <script src="js/api.js?v=1.2.0"></script>
-  <script src="js/i18n.js?v=1.2.0"></script>
-  <script src="js/ui.js?v=1.2.0"></script>
-  <script src="js/site.js?v=1.2.0"></script>
+  <script src="js/api.js?v=1.2.1"></script>
+  <script src="js/i18n.js?v=1.2.1"></script>
+  <script src="js/ui.js?v=1.2.1"></script>
+  <script src="js/site.js?v=1.2.1"></script>
   <script>
     if (!SarjApi.requireAuth("giris")) throw new Error("auth");
 

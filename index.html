@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/theme.css?v=1.2.0" />
+  <link rel="stylesheet" href="css/theme.css?v=1.2.1" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     .app {
@@ -31,7 +31,6 @@
       gap: 0.75rem;
     }
     .top {
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -72,92 +71,6 @@
       background-clip: text;
       color: transparent;
     }
-    .top-actions {
-      position: relative;
-      z-index: 6;
-      display: flex;
-      align-items: center;
-      gap: 0.28rem;
-      flex: 0 0 auto;
-    }
-    .nav-tray {
-      position: absolute;
-      right: calc(100% + 0.28rem);
-      top: 50%;
-      display: flex;
-      align-items: center;
-      gap: 0.28rem;
-      padding: 0.22rem;
-      border-radius: 12px;
-      border: 1px solid rgba(46, 242, 200, 0.28);
-      background: rgba(5, 11, 20, 0.92);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(46, 242, 200, 0.12);
-      backdrop-filter: blur(10px);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-50%) translateX(0.55rem) scale(0.96);
-      transform-origin: right center;
-      transition: opacity 0.18s ease, transform 0.2s ease;
-    }
-    .top-actions.is-open .nav-tray {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(-50%) translateX(0) scale(1);
-    }
-    .top-actions.is-open #menuBtn {
-      border-color: rgba(46, 242, 200, 0.65);
-      box-shadow: 0 0 0 2px rgba(46, 242, 200, 0.16), 0 0 14px rgba(46, 242, 200, 0.28);
-    }
-    .icon-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 2.25rem;
-      height: 2.25rem;
-      flex-shrink: 0;
-      border: 1px solid rgba(46, 242, 200, 0.28);
-      border-radius: 10px;
-      background: linear-gradient(160deg, rgba(46, 242, 200, 0.12), rgba(91, 140, 255, 0.08));
-      color: var(--accent);
-      cursor: pointer;
-      padding: 0;
-      text-decoration: none;
-      box-shadow: 0 0 12px rgba(46, 242, 200, 0.12);
-    }
-    .icon-btn svg { width: 1.15rem; height: 1.15rem; display: block; }
-    .icon-glyph {
-      font-size: 1.05rem;
-      font-weight: 800;
-      line-height: 1;
-      font-family: var(--display);
-      pointer-events: none;
-    }
-    .icon-btn--text {
-      width: auto;
-      min-width: 2.25rem;
-      padding: 0 0.55rem;
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-    .icon-btn__badge {
-      position: absolute;
-      top: -0.28rem;
-      right: -0.28rem;
-      min-width: 1.15rem;
-      height: 1.15rem;
-      padding: 0 0.28rem;
-      border-radius: 999px;
-      background: #ff6b6b;
-      color: #fff;
-      font-size: 0.68rem;
-      font-weight: 800;
-      line-height: 1.15rem;
-      text-align: center;
-      pointer-events: none;
-    }
-    .icon-btn__badge.is-hidden { display: none; }
     .result {
       padding: 0.65rem 0.75rem;
       border: 1px solid rgba(46, 242, 200, 0.28);
@@ -498,35 +411,7 @@
         </svg>
         <h1 data-i18n="appName">Şarj Hesap</h1>
       </a>
-      <div class="top-actions" id="topActions">
-        <div class="nav-tray" id="navTray" aria-hidden="true">
-          <button type="button" class="icon-btn" id="priceBtn" data-i18n-aria="price" data-i18n-title="price" aria-label="Birim fiyat" title="Birim fiyat">
-            <span class="icon-glyph" aria-hidden="true">₺</span>
-          </button>
-          <a class="icon-btn" id="historyBtn" href="gecmis" data-i18n-aria="history" data-i18n-title="history" aria-label="Şarj geçmişi" title="Geçmiş">
-            <span class="icon-glyph" aria-hidden="true">↻</span>
-          </a>
-          <a class="icon-btn is-hidden" id="inboxBtn" href="bildirimler" data-i18n-aria="inbox" data-i18n-title="inbox" aria-label="Geri bildirimler" title="Geri bildirimler">
-            <span class="icon-glyph" aria-hidden="true">✉</span>
-            <span class="icon-btn__badge is-hidden" id="inboxBadge" aria-hidden="true"></span>
-          </a>
-          <a class="icon-btn is-hidden" id="usersBtn" href="kullanicilar" data-i18n-aria="users" data-i18n-title="users" aria-label="Kullanıcılar" title="Kullanıcılar">
-            <span class="icon-glyph" aria-hidden="true">👤</span>
-          </a>
-          <button type="button" class="icon-btn is-hidden" id="logoutBtn" data-i18n-aria="logout" data-i18n-title="logout" aria-label="Çıkış" title="Çıkış">
-            <span class="icon-glyph" aria-hidden="true">⏻</span>
-          </button>
-        </div>
-        <button type="button" class="icon-btn is-hidden" id="menuBtn" data-i18n-aria="menu" data-i18n-title="menu" aria-label="Menü" title="Menü" aria-expanded="false" aria-controls="navTray">
-          <span class="icon-glyph" aria-hidden="true">☰</span>
-        </button>
-        <button type="button" class="icon-btn" id="guestPriceBtn" data-i18n-aria="price" data-i18n-title="price" aria-label="Birim fiyat" title="Birim fiyat">
-          <span class="icon-glyph" aria-hidden="true">₺</span>
-        </button>
-        <a class="icon-btn" id="loginBtn" href="giris" data-i18n-aria="login" data-i18n-title="login" aria-label="Giriş" title="Giriş">
-          <span class="icon-glyph" aria-hidden="true">⇢</span>
-        </a>
-      </div>
+      <div class="top-actions"></div>
     </header>
 
     <section class="result calc is-hidden" id="resultSection" aria-live="polite">
@@ -643,10 +528,10 @@
     </section>
   </div>
 
-  <script src="js/api.js?v=1.2.0"></script>
-  <script src="js/i18n.js?v=1.2.0"></script>
-  <script src="js/ui.js?v=1.2.0"></script>
-  <script src="js/site.js?v=1.2.0"></script>
+  <script src="js/api.js?v=1.2.1"></script>
+  <script src="js/i18n.js?v=1.2.1"></script>
+  <script src="js/ui.js?v=1.2.1"></script>
+  <script src="js/site.js?v=1.2.1"></script>
   <script>
     const V_SINGLE = 230;
     const V_THREE = 400;
@@ -699,17 +584,6 @@
       hintBox: document.getElementById("hintBox"),
       chargeBtn: document.getElementById("chargeBtn"),
       odometerKm: document.getElementById("odometerKm"),
-      topActions: document.getElementById("topActions"),
-      navTray: document.getElementById("navTray"),
-      menuBtn: document.getElementById("menuBtn"),
-      guestPriceBtn: document.getElementById("guestPriceBtn"),
-      priceBtn: document.getElementById("priceBtn"),
-      historyBtn: document.getElementById("historyBtn"),
-      inboxBtn: document.getElementById("inboxBtn"),
-      usersBtn: document.getElementById("usersBtn"),
-      inboxBadge: document.getElementById("inboxBadge"),
-      loginBtn: document.getElementById("loginBtn"),
-      logoutBtn: document.getElementById("logoutBtn"),
     };
 
     let isAdmin = false;
@@ -790,25 +664,12 @@
       }
     }
 
-    function setMenuOpen(open) {
-      if (!els.topActions || !els.menuBtn || !els.navTray) return;
-      els.topActions.classList.toggle("is-open", !!open);
-      els.menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      els.navTray.setAttribute("aria-hidden", open ? "false" : "true");
-    }
-
     function updateAuthChrome() {
-      els.loginBtn.classList.toggle("is-hidden", loggedIn);
-      els.logoutBtn.classList.toggle("is-hidden", !loggedIn);
-      els.menuBtn.classList.toggle("is-hidden", !loggedIn);
-      els.guestPriceBtn.classList.toggle("is-hidden", loggedIn);
-      els.inboxBtn.classList.toggle("is-hidden", !isAdmin);
-      els.usersBtn.classList.toggle("is-hidden", !isAdmin);
       els.addVehicleBtn.classList.toggle("is-hidden", !loggedIn);
       const kmField = els.odometerKm.closest(".inline-field");
       if (kmField) kmField.classList.toggle("is-hidden", !loggedIn);
-      if (!loggedIn) setMenuOpen(false);
       els.chargeBtn.textContent = loggedIn ? tr("charge") : tr("chargeLogin");
+      if (window.SarjSite) SarjSite.refreshTopNav({ isAdmin });
       if (!loggedIn) {
         els.vehicleTotals.innerHTML =
           `<span>${tr("guestMode")}</span><span class="tot-money">${tr("noRecords")}</span>`;
@@ -822,16 +683,7 @@
     }
 
     function setInboxBadge(count) {
-      const n = Number(count) || 0;
-      if (n <= 0) {
-        els.inboxBadge.textContent = "";
-        els.inboxBadge.classList.add("is-hidden");
-        els.inboxBtn.setAttribute("aria-label", tr("inbox"));
-        return;
-      }
-      els.inboxBadge.textContent = n > 99 ? "99+" : String(n);
-      els.inboxBadge.classList.remove("is-hidden");
-      els.inboxBtn.setAttribute("aria-label", tr("inboxUnread", { n }));
+      if (window.SarjSite) SarjSite.setInboxBadge(count);
     }
 
     async function refreshAdminInbox() {
@@ -1402,35 +1254,18 @@
       hideSetup();
     });
     els.vehicleSelect.addEventListener("change", () => selectVehicle(els.vehicleSelect.value));
-    function onPriceClick() {
-      editUnitPrice().catch(() => {});
+    if (window.SarjSite) {
+      SarjSite.setPriceHandler(() => editUnitPrice());
+      SarjSite.refreshTopNav({ isAdmin });
     }
-    els.priceBtn.addEventListener("click", onPriceClick);
-    els.guestPriceBtn.addEventListener("click", onPriceClick);
-
-    els.menuBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      setMenuOpen(!els.topActions.classList.contains("is-open"));
-    });
-    document.addEventListener("click", (e) => {
-      if (!els.topActions || !els.topActions.classList.contains("is-open")) return;
-      if (els.topActions.contains(e.target)) return;
-      setMenuOpen(false);
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    });
-    els.navTray.addEventListener("click", (e) => {
-      if (e.target.closest("a.icon-btn")) setMenuOpen(false);
-    });
-    els.historyBtn.addEventListener("click", (e) => {
-      if (loggedIn) return;
-      e.preventDefault();
-      location.href = "giris";
-    });
-    els.logoutBtn.addEventListener("click", () => {
-      SarjApi.logout();
-      location.href = "./";
+    document.addEventListener("sarj:price-changed", (e) => {
+      const price = Number(e.detail && e.detail.price);
+      if (Number.isFinite(price) && price > 0) {
+        unitPrice = price;
+        priceUpdatedAt = new Date().toISOString();
+        priceSource = "manual";
+        syncAmpFromDuration();
+      }
     });
 
     els.deleteVehicleBtn.addEventListener("click", async () => {

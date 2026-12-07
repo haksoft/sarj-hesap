@@ -141,8 +141,98 @@ body {
   box-shadow: 0 0 14px rgba(251, 146, 60, 0.25);
 }
 
+/* Üst menü (tüm sayfalar) */
+header.top {
+  position: relative;
+}
+.top-actions {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  flex: 0 0 auto;
+}
+.nav-tray {
+  position: absolute;
+  right: calc(100% + 0.28rem);
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.22rem;
+  border-radius: 12px;
+  border: 1px solid rgba(46, 242, 200, 0.28);
+  background: rgba(5, 11, 20, 0.92);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(46, 242, 200, 0.12);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) translateX(0.55rem) scale(0.96);
+  transform-origin: right center;
+  transition: opacity 0.18s ease, transform 0.2s ease;
+}
+.top-actions.is-open .nav-tray {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) translateX(0) scale(1);
+}
+.top-actions.is-open #menuBtn {
+  border-color: rgba(46, 242, 200, 0.65);
+  box-shadow: 0 0 0 2px rgba(46, 242, 200, 0.16), 0 0 14px rgba(46, 242, 200, 0.28);
+}
+.icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border: 1px solid rgba(46, 242, 200, 0.28);
+  border-radius: 10px;
+  background: linear-gradient(160deg, rgba(46, 242, 200, 0.12), rgba(91, 140, 255, 0.08));
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0;
+  text-decoration: none;
+  box-shadow: 0 0 12px rgba(46, 242, 200, 0.12);
+}
+.icon-glyph {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
+  font-family: var(--display);
+  pointer-events: none;
+}
+.icon-btn__badge {
+  position: absolute;
+  top: -0.28rem;
+  right: -0.28rem;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.28rem;
+  border-radius: 999px;
+  background: #ff6b6b;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.15rem;
+  text-align: center;
+  pointer-events: none;
+}
+.icon-btn__badge.is-hidden { display: none; }
+.icon-btn.is-current {
+  border-color: rgba(46, 242, 200, 0.7);
+  box-shadow: 0 0 0 2px rgba(46, 242, 200, 0.18), 0 0 14px rgba(46, 242, 200, 0.25);
+}
+.is-hidden { display: none !important; }
+
 @media (prefers-reduced-motion: reduce) {
   .brand__mark {
     animation: none !important;
+  }
+  .nav-tray {
+    transition: none;
   }
 }

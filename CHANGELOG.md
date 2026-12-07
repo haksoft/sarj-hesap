@@ -2,6 +2,9 @@
 
 `version.php` ile aynı numarayı kullan.
 
+## 1.2.1 — 2026-12-08
+
+- Açılır üst menü tüm sayfalarda; geri butonu kaldırıldı
 ## 1.2.0 — 2026-12-08
 
 - Giriş sonrası üst menü tıklanınca sola genişler
